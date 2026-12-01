@@ -47,6 +47,9 @@ const nextConfig: NextConfig = {
      (SVG processing, fixed in 16.4.1); a route that does not run cannot be
      attacked. */
   images: { unoptimized: true },
+  /* The site and the admin have separate root layouts, so an address that
+     matches neither gets app/global-not-found.tsx, which brings its own. */
+  experimental: { globalNotFound: true },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },

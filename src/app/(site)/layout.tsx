@@ -1,24 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Jost, Newsreader } from 'next/font/google'
 import type { ReactNode } from 'react'
 
+import { siteURL } from '@/siteURL'
+
 import { getContent } from './_lib/content'
+import { fontVariables } from './_lib/fonts'
 import './styles/tokens.css'
 import './styles/main.css'
 import './styles/assets.css'
 import './styles/intro.css'
 import './styles/banner.css'
-
-/* The reference's type pairing, self-hosted: downloaded once at build time
-   and served from this origin, so a visitor never contacts Google. */
-const jost = Jost({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-jost', display: 'swap' })
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz'],
-  variable: '--font-newsreader',
-  display: 'swap',
-})
 
 /* Before first paint: the saved theme, motion and demos-strip choices,
    whether headings may wait for their entrance, and whether the opening
@@ -33,9 +24,19 @@ const EARLY = `(function (d) {
   if (!still && d.getAttribute('data-motion') !== 'paused') d.classList.add('intro-on');
 })(document.documentElement);`
 
+/* The tab and home-screen icons are files beside the root of app/ (icon.svg,
+   favicon.ico, apple-icon.png) and the share picture is opengraph-image.png
+   here; Next.js writes their tags. The words come from Site settings. */
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getContent()
-  return { title: site.seo.title, description: site.seo.description }
+  const { title, description } = site.seo
+  return {
+    metadataBase: new URL(siteURL),
+    title,
+    description,
+    openGraph: { type: 'website', siteName: 'Larch', url: '/', title, description },
+    twitter: { card: 'summary_large_image', title, description },
+  }
 }
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
@@ -46,7 +47,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   return (
     /* The early script adds classes and attributes to <html> before React
        hydrates, so its attributes are expected to differ. */
-    <html lang="en" className={`${jost.variable} ${newsreader.variable}${noBanner}`} suppressHydrationWarning>
+    <html lang="en" className={`${fontVariables}${noBanner}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: EARLY }} />
       </head>

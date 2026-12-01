@@ -1,0 +1,11 @@
+/* The 404 (app/global-not-found.tsx): the opener's room, the wordmark, one
+   line and the way home. */
+.nf {
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.25rem;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 3rem) calc(env(safe-area-inset-bottom, 0px) + 3rem);
+}
+.nf .brand { margin-bottom: 2.5rem; }
+.nf .t-h1 { max-width: 13em; }
+.nf-sub { color: var(--ink-2); max-width: 30rem; }
+.nf .btn { margin-top: 1rem; }

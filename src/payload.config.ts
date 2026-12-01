@@ -44,7 +44,16 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: ' · Larch CMS' },
+    /* The site's own icon in the admin's tabs, and no share picture: the
+       admin is behind a sign-in, and Payload's default points at an image
+       endpoint this app doesn't serve. */
+    meta: {
+      titleSuffix: ' · Larch CMS',
+      description: 'The content editor for the Larch site.',
+      openGraph: { siteName: 'Larch CMS', description: 'The content editor for the Larch site.' },
+      defaultOGImageType: 'off',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
+    },
     /* Payload's default avatar is Gravatar, which would send a hash of each
        editor's email to a third party (and the CSP blocks it anyway). */
     avatar: 'default',

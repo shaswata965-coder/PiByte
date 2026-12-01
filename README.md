@@ -83,6 +83,18 @@ colour that fails contrast, or a link that isn't `#section`, `/path`,
 Every product and both page globals keep their last 25 versions, so any save
 can be compared and restored from the admin.
 
+A few things are files rather than content, because they are pictures:
+
+| File | What it is |
+|---|---|
+| `src/app/icon.svg`, `favicon.ico`, `apple-icon.png` | The larch on spruce, for browser tabs (site and admin) and phone home screens |
+| `src/app/(site)/opengraph-image.png` | The 1200×630 picture shown when the page is shared: the opening's lockup and its line. The share title and description come from **Site settings** |
+| `src/app/global-not-found.tsx` | The 404 for any address that isn't the page, the admin or the API, in the opener's colours |
+| `src/app/robots.ts` | Lets search engines read the page and keeps them out of `/admin` and `/api` |
+
+Replace a picture with a file of the same name and size, and the next deploy
+serves it.
+
 ## How the port maps
 
 Paths on the left are in [`Demo-SIte/Demo-Wealthsimple`](https://github.com/shaswata965-coder/Demo-SIte/tree/main/Demo-Wealthsimple); comments
@@ -225,11 +237,22 @@ otherwise the content goes into one called `test`.
 5. Deploy.
 
 The build log should show pnpm 10.28.0 and Node 22. On the first deploy only,
-you should also see `Created the first admin` and `Seeding the Larch content`,
-and `○ /` in the route list. Node is pinned to 22 by `engines` in
-`package.json`, which overrides the project's Node setting. If the build stops
-at `cannot connect to MongoDB`, check the network access entry and the password
-in the string.
+you should also see `Created the first admin` and `Seeding the Larch content`.
+The route list should include `○ /`, `○ /icon.svg`, `○ /apple-icon.png`,
+`○ /opengraph-image-….png` and `○ /robots.txt`, and the experiments line
+`✓ globalNotFound`. Node is pinned to 22 by `engines` in `package.json`, which
+overrides the project's Node setting.
+
+If the build stops:
+
+- at `cannot connect to MongoDB`: check the network access entry and the
+  password in the string.
+- at `PAYLOAD_SECRET must be at least 32 random characters` or `DATABASE_URL
+  must be a MongoDB connection string`: the variable is missing, or isn't
+  enabled for the environment being built (Production or Preview).
+- at `ERR_PNPM_UNSUPPORTED_ENGINE`: the install used a pnpm or Node outside
+  `engines`. Check that `ENABLE_EXPERIMENTAL_COREPACK` is `1`, and that the
+  log shows Node 22.23.4 or later.
 
 You don't need to set a site URL. The admin accepts its session cookie only
 from the project's production domain, its branch URLs and the deployment's own
@@ -237,6 +260,18 @@ URL, which Vercel provides (`src/payload.config.ts`). To use the admin from
 another domain as well, set `NEXT_PUBLIC_SERVER_URL` to it.
 
 ### 3. After the first deploy
+
+Check the live site, at `https://<your-project>.vercel.app`:
+
+- The opening plays (the letters close up, the larch draws itself), then
+  the opener's tree grows behind the headline, and the headlines rise word
+  by word as you scroll. Each product's picture loops, and the close turns
+  through its last word.
+- The tab shows the larch icon, and `/robots.txt` and `/some-missing-page`
+  (the larch 404) answer.
+- Pasting the address into a chat or social post shows the share picture.
+
+Then:
 
 1. Open `https://<your-project>.vercel.app/admin`, sign in, and change the
    password from your account page.
@@ -250,7 +285,9 @@ another domain as well, set `NEXT_PUBLIC_SERVER_URL` to it.
    deployments off.
 4. **Domains**: add your domain. The admin follows it automatically.
    Afterwards, use that domain (not `<project>.vercel.app`) for `/admin`, or
-   add the old address with `NEXT_PUBLIC_SERVER_URL`.
+   add the old address with `NEXT_PUBLIC_SERVER_URL`. Redeploy once after
+   adding it, so the share picture's link (which is written at build time)
+   names the new domain.
 5. **Firewall → Rate limiting**: add a rule for `/api/users/login`, for
    example 10 requests a minute per IP. Payload's own lockout is per account;
    this adds a limit per IP address. One rule is included on the Hobby plan.
@@ -279,7 +316,8 @@ To move existing content (say, renaming a field), write a data migration with
 ### Elsewhere
 
 Any host that runs Node 22 can serve it the same way: set the same variables,
-then `pnpm build` and `pnpm start`.
+plus `NEXT_PUBLIC_SERVER_URL` to the site's address (for the share picture's
+link), then `pnpm build` and `pnpm start`.
 
 ## Verified
 
@@ -289,6 +327,22 @@ the app type-checks and compiles, but it hasn't been run against a MongoDB
 server here, because none was available in the container. The page code and
 the admin's rules are unchanged; only the adapter and its connection settings
 are new.
+
+**Launch check, December 2026.** A production build (SQLite standing in for
+MongoDB again, since no MongoDB server could run in the container; the MongoDB
+build compiles) driven by Playwright at 1440 and 390 wide, and with reduced
+motion:
+
+- The opening runs about 4.3 s and hands over; every headline in all ten
+  sections rises word by word, every fade and picture entrance plays, both
+  canvas scenes draw, the close's last word turns, and with reduced motion all
+  of it is simply shown, with nothing running.
+- Jost and Newsreader (normal and italic) load from this origin; no request
+  fails, no console error, no CSP violation, no horizontal scroll.
+- `/favicon.ico`, `/icon.svg`, `/apple-icon.png`, the share picture and
+  `/robots.txt` are served, the page carries Open Graph and Twitter card tags,
+  the admin uses the same icon, and an unknown address gets the larch 404
+  with status 404.
 
 - **Same page as the static demo.** Full-page screenshots of both, with reduced
   motion, at 1440 and 390 wide: every section the same height and the same
