@@ -4,9 +4,9 @@ import { LeadForm } from './LeadForm'
 import { MotionButton } from './MotionButton'
 import { SplitWords } from './SplitWords'
 
-/* The opener. Behind it a decision tree grows like a larch: applications
-   stream in from the left, split at each node and settle on a leaf
-   (_lib/scenes.js, "tree"). */
+/* The opener. Behind it a routing tree grows: enterprise questions stream
+   in from the left, split at each rule and settle as an answer, a
+   retrieval or a hand-off to a person (_lib/scenes.js, "tree"). */
 export function Hero({ hero }: { hero: Home['hero'] }) {
   return (
     <section className="ph ph-first rm-spruce" id="top" aria-labelledby="hero-h">
@@ -27,6 +27,7 @@ export function Hero({ hero }: { hero: Home['hero'] }) {
             button={hero.buttonLabel}
             thanks={hero.thanksMessage}
             invalid={hero.invalidMessage}
+            error={hero.errorMessage}
           />
           <p className="fine" data-at-fade="">
             {hero.finePrint}

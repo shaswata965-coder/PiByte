@@ -1,5 +1,5 @@
 /* ===========================================================================
-   LARCH — type, layout and the page's moving parts
+   PIBYTE — type, layout and the page's moving parts
    ---------------------------------------------------------------------------
    Layout: a run of full-bleed rooms. A product hero fills the viewport, its
    picture runs as a background, and the copy sits over the quiet left side,
@@ -94,7 +94,7 @@ h1, h2, h3, p { margin: 0; }
 .eyebrow-wm .mark { width: 1.05em; height: 1.05em; }
 .eyebrow-wm .wordmark { font-weight: 600; margin-right: .1em; }
 
-/* The mark: a larch, which is also a decision tree. */
+/* The mark: a π in single strokes. */
 .mark { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .wordmark { font-family: var(--f-sans); font-weight: 600; letter-spacing: -.02em; }
 
@@ -198,7 +198,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1024px) {
   .hdr { grid-template-columns: 1fr auto; padding-left: 1rem; }
-  .hdr-nav, .hdr-signin, .hdr-cta { display: none; }
+  .hdr-nav, .hdr-cta { display: none; }
   .hdr-menu { display: grid; }
   /* Past the opener, the wordmark gives its place to the call to action. */
   .hdr-cta-m { display: inline-flex; opacity: 0; visibility: hidden; position: absolute; transition: opacity var(--dur) var(--e1), visibility var(--dur); }
@@ -271,6 +271,9 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 .lead input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .lead input[aria-invalid="true"] { border-color: var(--ink); }
 .lead-msg { flex-basis: 100%; font-size: .9375rem; color: var(--ink); padding-left: 1.25rem; }
+.lead .btn[disabled] { cursor: progress; opacity: .7; }
+/* The bots' field: out of sight and out of the tab order. */
+.lead-trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 @media (max-width: 1024px) {
   .ph { flex-direction: column; align-items: stretch; min-height: 0; }
@@ -373,16 +376,16 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 .about-fine { margin-top: 2rem; max-width: 40rem; color: var(--ink-2); }
 @media (max-width: 1024px) { .about { padding-block: 4rem; } .about-text { max-width: none; } .about h2 { margin-bottom: 1rem; } }
 
-/* ---- the newsletter card ----------------------------------------------- */
-.news { padding-block: 6rem; background: var(--bg); }
-.news-card {
+/* ---- the applied-research card ----------------------------------------- */
+.research { padding-block: 6rem 3rem; background: var(--bg); }
+.research-card {
   background: var(--bg); color: var(--ink);
   border-radius: var(--r-lg);
   padding: clamp(3.5rem, 9vw, 8rem) clamp(1.25rem, 6vw, 6rem);
   text-align: center;
 }
-.news-head { display: flex; align-items: center; justify-content: center; gap: .5rem; padding-bottom: 2rem; }
-.news-wm {
+.research-head { display: flex; align-items: center; justify-content: center; gap: .5rem; padding-bottom: 2rem; }
+.research-wm {
   font: italic 500 clamp(2.75rem, 5.6vw + 1rem, 5.25rem)/1 var(--f-serif);
   font-optical-sizing: none; font-variation-settings: 'opsz' 36;
   letter-spacing: -.025em;
@@ -394,13 +397,41 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 }
 .bubble svg { width: 100%; height: 100%; }
 .bub-bg { fill: color-mix(in srgb, var(--glow) 30%, var(--bg)); }
-.bub-hair { fill: #1F1A18; }
-.bub-cloth { fill: #3E5A55; }
-.bub-eyes { fill: none; stroke: #1F1A18; stroke-width: 2; stroke-linecap: round; }
-.news-sub { max-width: 21em; margin: 0 auto 2rem; }
-.news-cta { display: grid; justify-items: center; gap: 1.25rem; }
-.news-cta .t-small { color: var(--ink-2); }
-@media (max-width: 640px) { .news { padding-block: 3rem; } .news-head { flex-direction: column; gap: 2.5rem; padding-bottom: 2.5rem; } .bubble { margin: 0; } }
+.bub-edge { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: .45; }
+.bub-node { fill: var(--bg); stroke: var(--ink); stroke-width: 3.5; transform-box: fill-box; transform-origin: center; }
+.bub-gold { fill: var(--glow); }
+.research-sub { max-width: 21em; margin: 0 auto 2rem; }
+.research-cta { display: grid; justify-items: center; gap: 1.25rem; }
+.research-cta .t-small { color: var(--ink-2); max-width: 34rem; }
+@media (max-width: 640px) { .research { padding-block: 3rem 1.5rem; } .research-head { flex-direction: column; gap: 2.5rem; padding-bottom: 2.5rem; } .bubble { margin: 0; } }
+
+/* ---- the team ------------------------------------------------------------
+   A headline and a line about where the team comes from, then one card per
+   person: a monogram in the room's gold, the name in serif, their areas. */
+.team { padding-block: 4rem 7rem; background: var(--bg); color: var(--ink); }
+.team-head { max-width: 46rem; margin-bottom: 3rem; }
+.team-head .t-h2 { margin-bottom: 1.25rem; }
+.team-intro { color: var(--ink-2); }
+.team-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 1024px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .team-grid { grid-template-columns: 1fr; } }
+.member {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+  padding: 1.75rem 1.5rem 2rem; border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+}
+.member-mono {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--glow) 24%, var(--bg)); color: var(--ink);
+  font: 600 1.05rem/1 var(--f-sans); letter-spacing: .04em;
+}
+.member-name {
+  font: 400 1.75rem/1.15 var(--f-serif); font-optical-sizing: none; font-variation-settings: 'opsz' 24;
+  letter-spacing: -.01em;
+}
+.member-role { font-size: .9375rem; font-weight: 500; }
+.member-focus { font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+@media (max-width: 640px) { .team { padding-block: 2.5rem 4rem; } .team-head { margin-bottom: 2rem; } }
 
 /* ---- the close ---------------------------------------------------------- */
 .final {
@@ -494,19 +525,25 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 [data-stage-ready] .stage { transition: opacity 1s var(--e1) .1s, transform 1.5s var(--e1) .1s; }
 [data-stage-ready]:not(.is-live) .stage { opacity: 0; transform: translateY(3rem) scale(.96); }
 
-/* The newsletter card settles up into place; the editor pops in. */
-[data-reveal-ready].news-card { transition: transform 1.3s var(--e1), opacity 1s var(--e1); }
-[data-reveal-ready].news-card:not(.is-in) { transform: translateY(3rem) scale(.97); opacity: 0; }
+/* The research card settles up into place; its network pops in. */
+[data-reveal-ready].research-card { transition: transform 1.3s var(--e1), opacity 1s var(--e1); }
+[data-reveal-ready].research-card:not(.is-in) { transform: translateY(3rem) scale(.97); opacity: 0; }
+
+/* The team's cards rise in one after another; each monogram pops. */
+[data-reveal-ready].member { transition: transform 1.1s var(--e1) calc(var(--i, 0) * 90ms), opacity .8s var(--e1) calc(var(--i, 0) * 90ms); }
+[data-reveal-ready].member:not(.is-in) { transform: translateY(2.5rem); opacity: 0; }
+[data-reveal-ready].member .member-mono { transition: scale .8s cubic-bezier(.34, 1.56, .64, 1) calc(var(--i, 0) * 90ms + .25s); }
+[data-reveal-ready].member:not(.is-in) .member-mono { scale: .4; }
 [data-fade-ready] .bubble { transition: scale .9s cubic-bezier(.34, 1.56, .64, 1) .3s, rotate .9s cubic-bezier(.34, 1.56, .64, 1) .3s; }
 [data-fade-ready]:not(.is-in) .bubble { scale: .5; rotate: -14deg; }
-.news-head.is-in .bubble:hover { scale: 1.85; rotate: 4deg; transition-delay: 0s; transition-duration: .5s; }
+.research-head.is-in .bubble:hover { scale: 1.85; rotate: 4deg; transition-delay: 0s; transition-duration: .5s; }
 
-/* Each eyebrow's larch sprouts: it grows up from the base of its trunk. */
+/* Each eyebrow's π springs up from the foot of its legs. */
 [data-fade-ready] .mark { transform-origin: 50% 92%; transition: transform .9s cubic-bezier(.34, 1.45, .64, 1) .12s, opacity .5s var(--e1) .12s; }
 [data-fade-ready]:not(.is-in) .mark { transform: scale(.2, 0); opacity: 0; }
 
-/* The about icon builds: three coins drop onto the stack, the larch grows
-   out of the top, its six needles bud. */
+/* The about icon builds: three layers of data drop onto the stack, the π
+   grows out of the top, its four nodes light. */
 [data-fade-ready].about-icon .ab-c { transition: transform .8s cubic-bezier(.34, 1.4, .64, 1), opacity .4s var(--e1); }
 [data-fade-ready].about-icon .ab-c1 { transition-delay: .1s; }
 [data-fade-ready].about-icon .ab-c2 { transition-delay: .24s; }

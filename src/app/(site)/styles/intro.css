@@ -1,14 +1,14 @@
 /* ===========================================================================
-   LARCH — the opening
+   PIBYTE — the opening
    ---------------------------------------------------------------------------
-   After the reference's loader, beat for beat, with Larch's own picture:
+   After the reference's loader, beat for beat, with PiByte's own picture:
 
      0.00  a paper screen covers the page                       (preloader)
      0.25  it lifts in 0.4s
-     0.45  the five letters arrive one by one, spread apart
-     1.05  they close up into the wordmark; the larch makes room beside it
-     1.20  the larch draws itself: trunk, then three pairs of branches,
-           then a gold bud at the end of each branch
+     0.45  the six letters arrive one by one, spread apart
+     1.05  they close up into the wordmark; the π makes room beside it
+     1.20  the π draws itself: the bar, then the left leg, then the right
+           leg with its turned foot, then a gold node at each end
      1.55  the lockup pulses once, with a little overshoot
      1.60  a ring of gold needles bursts outward
      1.60  the ground turns from petrol to the opener's spruce
@@ -16,9 +16,9 @@
      3.25  the lockup lifts away, and the screen fades onto the opener
 
    The whole timeline is CSS, so it runs and clears itself without any
-   script; js/site.js only lets a key, click or scroll skip it, removes it
+   script; _lib/site.js only lets a key, click or scroll skip it, removes it
    when it ends, and starts the page's own entrances after it. The early
-   script in index.html adds .intro-on, and never for reduced motion or when
+   script in layout.tsx adds .intro-on, and never for reduced motion or when
    motion is paused. The page is not locked while it plays: a wheel, touch
    or key skips it.
    ========================================================================= */
@@ -65,25 +65,24 @@
     letter-close .6s cubic-bezier(.7, 0, .2, 1) 1.05s both;
 }
 
-/* The larch: it takes no room until the letters close, then grows into
-   its place and draws itself. */
+/* The π: it takes no room until the letters close, then grows into its
+   place and draws itself. */
 .intro-mark {
   flex: none; width: 1.02em; height: 1.02em; margin-right: .16em; overflow: visible;
   animation: mark-room .6s cubic-bezier(.7, 0, .2, 1) 1.05s both;
 }
 .im-line {
-  fill: none; stroke: currentColor; stroke-width: 8.5; stroke-linecap: round;
+  fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: draw .45s var(--e1) both;
 }
 .im-trunk { animation-delay: 1.2s; animation-duration: .5s; }
-.im-b1 { animation-delay: 1.38s; }
-.im-b2 { animation-delay: 1.48s; }
-.im-b3 { animation-delay: 1.58s; }
+.im-b1 { animation-delay: 1.36s; }
+.im-b2 { animation-delay: 1.46s; animation-duration: .5s; }
 .im-tip {
   fill: var(--k-spruce-glow);
   transform-box: fill-box; transform-origin: center;
-  animation: bud .5s cubic-bezier(.34, 1.8, .64, 1) calc(1.72s + var(--k) * .05s) both;
+  animation: bud .5s cubic-bezier(.34, 1.8, .64, 1) calc(1.7s + var(--k) * .07s) both;
 }
 
 /* The burst: eight gold needles thrown outward on an ellipse around the

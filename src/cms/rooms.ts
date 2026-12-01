@@ -15,14 +15,14 @@ export const ROOMS = [
 
 export type Room = (typeof ROOMS)[number]['value']
 
-/* The five product pictures are drawn in code (src/app/(site)/pictures).
-   Each can be used by one product. */
+/* The five product pictures are drawn in code (src/app/(site)/_pictures).
+   Each can be used by one product. Their names and figures are samples. */
 export const PICTURES = [
-  { label: 'Credit: phone with a credit decision', value: 'credit' },
-  { label: 'Governance: model card as a metal card', value: 'governance' },
-  { label: 'Fraud: payments monitor and mule ring', value: 'fraud' },
-  { label: 'Forecasting: cash forecast on a slab', value: 'forecasting' },
-  { label: 'Risk: VaR donut before and after a hedge', value: 'risk' },
+  { label: 'Models: an enterprise assistant answering on a phone', value: 'assistant' },
+  { label: 'Evaluation: an evaluation card, made like a metal card', value: 'evaluation' },
+  { label: 'Knowledge: a document monitor and an entity graph', value: 'knowledge' },
+  { label: 'Learning: accuracy kept up by updates, on a slab', value: 'learning' },
+  { label: 'Deployment: memory to serve a model, before and after compression', value: 'deployment' },
 ] as const
 
 export type Picture = (typeof PICTURES)[number]['value']

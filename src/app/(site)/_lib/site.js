@@ -1,13 +1,13 @@
 /* ============================================================================
-   LARCH — the page's behaviour
+   PIBYTE — the page's behaviour
    ----------------------------------------------------------------------------
-   Ported from Demo-Wealthsimple/js/site.js (and js/banner.js). The page reads
+   Ported from Demo-Wealthsimple/js/site.js. The page reads
    completely without it. This adds:
 
      · the opening: skipping it, ending it, and holding the page's entrances
        until then
-     · the theme toggle, the pause buttons and the demos strip's close button
-       (all remembered in this browser, if storage is allowed)
+     · the theme toggle and the pause buttons (remembered in this browser,
+       if storage is allowed)
      · headline entrances: words rise half an em and fade in as a headline
        comes into view (the big serif lines rise out of a mask); the copy
        around it fades in after; the product pictures rise into place
@@ -18,7 +18,7 @@
        them from the top when it comes back
      · every entrance replays each time its section comes back into view
      · small things: a reading-progress hairline on the header, the thesis
-       lighting up as you read it, depth under the pointer, and the risk
+       lighting up as you read it, depth under the pointer, and the deployment
        legend pointing at its slice
 
    What changed in the port: headlines arrive already split into words
@@ -47,11 +47,11 @@ export function initSite() {
     introOver = true;
     root.classList.remove('intro-on', 'intro-skip');   /* .intro is display:none without .intro-on */
     var h = document.getElementById('hdr'); if (h) h.classList.add('hdr-drop');
-    document.dispatchEvent(new CustomEvent('larch:intro-done'));
+    document.dispatchEvent(new CustomEvent('pibyte:intro-done'));
   }
   function afterIntro(fn) {
     if (introOver || !root.classList.contains('intro-on')) fn();
-    else document.addEventListener('larch:intro-done', fn, { once: true, signal: ac.signal });
+    else document.addEventListener('pibyte:intro-done', fn, { once: true, signal: ac.signal });
   }
   if (intro && root.classList.contains('intro-on')) {
     intro.addEventListener('animationend', function (e) { if (e.target === intro) introDone(); }, sig);
@@ -64,22 +64,6 @@ export function initSite() {
     }, 250);
   } else introOver = true;
 
-  /* ---- the demos strip --------------------------------------------------
-     Its hidden state is restored before first paint by the early script in
-     layout.tsx. */
-  var bannerX = document.getElementById('demoBannerClose');
-  if (bannerX) bannerX.addEventListener('click', function () {
-    root.classList.add('no-banner');
-    store('larch-banner', 'hidden');
-    /* Focus was on the button that just went away; hand it to the header. */
-    var next = document.querySelector('.hdr a');
-    if (next) next.focus({ preventScroll: true });
-    /* Once the page has slid into the strip's place, let anything that
-       measures the layout remeasure, as on any resize. */
-    var dur = parseFloat(getComputedStyle(root).getPropertyValue('--banner-dur')) || 0;
-    later(function () { dispatchEvent(new Event('resize')); }, dur * 1000 + 40);
-  }, sig);
-
   /* ---- theme ------------------------------------------------------------ */
   var themeBtn = document.getElementById('themeBtn');
   var system = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : { matches: false };
@@ -91,7 +75,7 @@ export function initSite() {
   if (themeBtn) themeBtn.addEventListener('click', function () {
     var next = isDark() ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    store('larch-theme', next);
+    store('pibyte-theme', next);
     syncTheme();
   }, sig);
   if (system.addEventListener) system.addEventListener('change', syncTheme, sig);
@@ -106,9 +90,9 @@ export function initSite() {
   }
   for (var m = 0; m < motionBtns.length; m++) motionBtns[m].addEventListener('click', function () {
     if (isPaused()) root.removeAttribute('data-motion'); else root.setAttribute('data-motion', 'paused');
-    store('larch-motion', isPaused() ? 'paused' : 'playing');
+    store('pibyte-motion', isPaused() ? 'paused' : 'playing');
     syncMotion();
-    document.dispatchEvent(new CustomEvent('larch:motion'));
+    document.dispatchEvent(new CustomEvent('pibyte:motion'));
   }, sig);
   syncMotion();
 
@@ -133,7 +117,7 @@ export function initSite() {
         else s.setAttribute('data-offscreen', '');
       });
     }, { rootMargin: '60px 0px' }));
-    document.querySelectorAll('.ph, .final, .news, .about').forEach(function (s) {
+    document.querySelectorAll('.ph, .final, .research, .about').forEach(function (s) {
       s.setAttribute('data-offscreen', '');
       away.observe(s);
     });
@@ -186,7 +170,7 @@ export function initSite() {
 
   /* ---- depth under the pointer --------------------------------------------
      On a wide screen with a mouse, the floating parts of each picture shift a
-     few pixels against the pointer, and the model card tilts toward it. */
+     few pixels against the pointer, and the evaluation card tilts toward it. */
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.querySelectorAll('.ph:not(.ph-first)').forEach(function (s) {
       var raf = 0, x = 0, y = 0;
@@ -201,8 +185,8 @@ export function initSite() {
     });
   }
 
-  /* ---- the risk legend points at its slice ------------------------------ */
-  var donut = document.querySelector('.a-risk');
+  /* ---- the deployment legend points at its slice ------------------------- */
+  var donut = document.querySelector('.a-deploy');
   if (donut) donut.querySelectorAll('.legend li').forEach(function (li, i) {
     li.addEventListener('pointerenter', function () { donut.setAttribute('data-focus', String(i + 1)); }, sig);
     li.addEventListener('pointerleave', function () { donut.removeAttribute('data-focus'); }, sig);
@@ -244,7 +228,7 @@ export function initSite() {
   /* Copy that follows its headline waits for it; copy before it (an
      eyebrow) goes first. */
   fades.forEach(function (el) {
-    var box = el.closest('.ph-copy, .final-inner, .news-card');
+    var box = el.closest('.ph-copy, .final-inner, .research-card, .team-head');
     var head = box && box.querySelector('[data-at]');
     var delay = 0;
     if (head && (head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) {

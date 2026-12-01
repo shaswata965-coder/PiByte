@@ -1,12 +1,18 @@
 # PiByte
 
-The Larch homepage, ported from the static demo in
-[`Demo-SIte/Demo-Wealthsimple`](https://github.com/shaswata965-coder/Demo-SIte/tree/main/Demo-Wealthsimple)
-to **Next.js 16** with a **Payload 3** admin panel at `/admin`. The page looks
-and moves exactly as the static version does. Every word on it now comes from
-the CMS, and saving in the admin updates the live page without a deploy.
+The PiByte website: **enterprise-specific AI**, from a research team
+associated with IIT Delhi. Built on **Next.js 16** with a **Payload 3** admin
+panel at `/admin`. Every word on the page comes from the CMS, saving in the
+admin updates the live page without a deploy, and the email form saves
+enquiries to the admin.
 
-*Larch is fictional. Every institution, person, quote and figure is invented.*
+The page keeps the design and motion of the Larch demo it grew from (see
+"How it is built"): the opening animation, the headlines that rise word by
+word, the giant serif capability menu, the full-screen sections with their
+looping pictures, the thesis that lights up as you read, and the drawn
+backgrounds. The content follows the PiByte pitch deck. It makes no claim the
+deck doesn't. The pictures' names and figures are sample data, and the footer
+says so.
 
 ## Run it
 
@@ -36,19 +42,21 @@ first account.
 way to run one is Docker:
 
 ```bash
-docker run -d --name larch-mongo -p 27017:27017 mongo:8
+docker run -d --name pibyte-mongo -p 27017:27017 mongo:8
 ```
 
 Or create a free cluster on MongoDB Atlas (below) and set `DATABASE_URL` to it,
-with its own database name such as `larch-dev`.
+with its own database name such as `pibyte-dev`.
 
 ```bash
 pnpm dev
 ```
 
 Open http://localhost:3000 for the site and http://localhost:3000/admin for
-the CMS. On first start the database is filled with the page's current copy and
-the admin account is made.
+the CMS. On first start an empty database is filled with the page's copy and
+the admin account is made. Seeding only runs into an empty database, so don't
+point this at a database that already holds the old Larch content. Use a new
+one.
 
 For a production build:
 
@@ -60,71 +68,105 @@ pnpm build
 pnpm start
 ```
 
-## What the admin edits
+## The page
 
-| In the admin | On the page |
+In order, with where each part is edited:
+
+| Section | In the admin |
 |---|---|
-| **Home page → Opener** | Eyebrow, headline, email form labels and both form messages, fine print |
-| **Home page → Layout** | Which product sections sit above and below "Why Larch", in order (drag to reorder) |
-| **Home page → Why Larch** | The giant statement, the thesis that lights up as you read, the fine print |
-| **Home page → Newsletter** | Name, description, button, editor's note |
-| **Home page → Close** | The fixed part of the headline, the words its last line turns through, sub-line, button |
-| **Products** (5) | Name in the big menu, full title, both menu lines, headline, one or two buttons, colour room, picture, menu order |
-| **Site settings** | Search title and description, header and phone-menu buttons, contact details, footer text, the "More demos" strip |
+| The opening: the π draws itself beside the wordmark, with the line from "Why PiByte" | **Home page → Why PiByte** (heading) |
+| Opener: eyebrow, headline, email form, fine print, over a routing tree that grows | **Home page → Opener** |
+| The capability menu: five names in giant serif | **Capabilities** |
+| Small Language Models, Evaluation | **Capabilities**; placement in **Home page → Layout** |
+| Why PiByte: the statement and the thesis that lights up | **Home page → Why PiByte** |
+| Knowledge, Continual learning, Private deployment | **Capabilities**; placement in **Home page → Layout** |
+| Applied research card | **Home page → Applied research** |
+| Team: headline, intro, one card per person (initials, not portraits) | **Home page → Team** |
+| Close: "The right model for your data / domain / workflows / infrastructure", contact | **Home page → Close**; contact in **Site settings** |
+| Footer | **Site settings → Footer**, contact in **Site settings** |
+
+Also in the admin:
+
+| In the admin | What it holds |
+|---|---|
+| **Capabilities** (the `products` collection, 5) | Name in the big menu, full title, both menu lines, headline, one or two buttons, colour room, picture, menu order |
+| **Enquiries** | Every work email left in the opener's form, newest first, with a status (New, Contacted, Closed) and notes |
+| **Site settings** | Search and sharing title and description, header and phone-menu buttons, contact email, phone and location, footer text |
 | **Users** | Accounts. Admins manage content and accounts; editors manage content only |
 
-The five product pictures (the phone, the metal model card, the payments
-monitor, the forecast slab, the risk donut) and the two canvas scenes are drawn
-in code, so they are chosen, not edited: a product picks one of the five
-pictures and one of the nine solved colour rooms. An editor can't enter a
-colour that fails contrast, or a link that isn't `#section`, `/path`,
-`https://…` or `mailto:…`.
+**Before launch, replace the placeholder contact details** in **Site
+settings → Header and contact**. The seed uses `hello@pibyte.example`,
+`+91 00000 00000` and `New Delhi, India`. The phone is optional: leave it
+empty and it disappears from the page. Also check the opener's error message,
+which some visitors will see if the form can't save.
 
-Every product and both page globals keep their last 25 versions, so any save
-can be compared and restored from the admin.
+The five pictures and the two canvas scenes are drawn in code, so they are
+chosen, not edited. A capability picks one of the five pictures and one of the
+nine solved colour rooms:
+
+| Picture | What it shows (sample data) |
+|---|---|
+| `assistant` | A phone: a claims-desk question, its grounding score counting up past the threshold, the sources used (an unvetted one left out), the answer |
+| `evaluation` | An evaluation card made like a metal payment card, turning in the light |
+| `knowledge` | A live document monitor and an open conflict: seven records around one part, two disagreeing |
+| `learning` | Accuracy on new questions over four changes: a model left unchanged falls, a model kept current recovers after each update |
+| `deployment` | Memory to serve a model: a 70B general model at 16-bit, then a 3B specialized one at 4-bit |
+
+An editor can't enter a colour that fails contrast, or a link that isn't
+`#section`, `/path`, `https://…` or `mailto:…`. Every capability and both page
+globals keep their last 25 versions, so any save can be compared and restored.
 
 A few things are files rather than content, because they are pictures:
 
 | File | What it is |
 |---|---|
-| `src/app/icon.svg`, `favicon.ico`, `apple-icon.png` | The larch on spruce, for browser tabs (site and admin) and phone home screens |
+| `src/app/icon.svg`, `favicon.ico`, `apple-icon.png` | The π on spruce, for browser tabs (site and admin) and phone home screens |
 | `src/app/(site)/opengraph-image.png` | The 1200×630 picture shown when the page is shared: the opening's lockup and its line. The share title and description come from **Site settings** |
 | `src/app/global-not-found.tsx` | The 404 for any address that isn't the page, the admin or the API, in the opener's colours |
 | `src/app/robots.ts` | Lets search engines read the page and keeps them out of `/admin` and `/api` |
+| `tools/draw-learning.mjs` | Computes the continual-learning chart; paste its output into `_pictures/Learning.tsx` |
 
 Replace a picture with a file of the same name and size, and the next deploy
 serves it.
 
-## How the port maps
+## The enquiry form
 
-Paths on the left are in [`Demo-SIte/Demo-Wealthsimple`](https://github.com/shaswata965-coder/Demo-SIte/tree/main/Demo-Wealthsimple); comments
-in the code that name `Demo-Wealthsimple/…` point there too.
+A valid work email is saved under **Enquiries** by a Next.js server action
+(`src/app/(site)/_lib/enquire.ts`). It is the only way a visitor writes to the
+database, so:
 
-| Static demo | Here |
+- the address is checked and capped in length on the server;
+- a bot that fills the hidden field, or submits within 1.5 s of the form
+  appearing, gets the thank-you message and nothing is saved;
+- one IP address can leave five an hour. The address is stored only as a
+  salted hash, never shown. The same email isn't saved twice in a day;
+- nobody can create, or anonymously read, an enquiry over `/api`;
+- Next.js accepts the call only from this site's own pages.
+
+Nothing is emailed when an enquiry arrives. Check **Enquiries** in the admin,
+or add an email adapter (see "Known gaps").
+
+## How it is built
+
+The design and motion come from the static demo in
+[`Demo-SIte/Demo-Wealthsimple`](https://github.com/shaswata965-coder/Demo-SIte/tree/main/Demo-Wealthsimple)
+(published as "Larch"). Comments in the code that name `Demo-Wealthsimple/…`
+point there.
+
+| Part | Where |
 |---|---|
-| `index.html` | `src/app/(site)/page.tsx` and one server component per section in `_components/`, fed by `_lib/content.ts` |
-| The product pictures in `index.html` | `src/app/(site)/_pictures/`, converted to JSX (the fraud feed is now one data list rendered twice) |
-| `css/*.css` | `src/app/(site)/styles/`, unchanged except the two font tokens and the entrance rules noted below |
-| `js/site.js`, `js/banner.js` | `_lib/site.js`, the same code wrapped to start on mount and release everything on unmount |
-| `js/scenes.js` | `_lib/scenes.js`, the same, plus the canvas text reading the page's font token |
-| The opener's form, the copy button, the turning last word | React client components: `LeadForm`, `ContactEmail`, `Endings` |
-| Google Fonts `<link>` | `next/font`, which downloads Jost and Newsreader at build time and serves them from this site |
-| The early inline script | The same script, in `layout.tsx`'s `<head>` |
+| The page | `src/app/(site)/page.tsx` and one server component per section in `_components/`, fed by `_lib/content.ts` |
+| The pictures | `src/app/(site)/_pictures/`, in JSX and the page's colour tokens |
+| Styles | `src/app/(site)/styles/` (`tokens.css` is generated by the demo's `tools/solve-palette.mjs`) |
+| Behaviour (opening, entrances, theme, pause) | `_lib/site.js`, started on mount and released on unmount |
+| The two canvas scenes | `_lib/scenes.js` |
+| The form, the copy button, the turning last word | React client components: `LeadForm`, `ContactEmail`, `Endings` |
+| Fonts | `next/font` downloads Jost and Newsreader at build time and serves them from this site |
+| The CMS | `src/payload.config.ts` and `src/cms/`; first-start content in `src/cms/seed.ts` |
 
-Two deliberate changes:
-
-- **Headlines are split into words on the server** (`SplitWords`), so the words
-  are in the HTML from the first byte and nothing reflows when the script
-  starts. The word boxes, masks and the thesis's dimming in `main.css` are now
-  scoped to `.at-on`, so with reduced motion or no script a split headline
-  reads exactly like plain text, as before.
-- **The opening is hidden when it ends rather than removed**, because React
-  owns that element.
-
-`tools/` stays in [`Demo-Wealthsimple/`](https://github.com/shaswata965-coder/Demo-SIte/tree/main/Demo-Wealthsimple/tools): `solve-palette.mjs` writes
-`css/tokens.css` and `draw-assets.mjs` the forecast chart. After running either,
-copy `tokens.css` to `src/app/(site)/styles/`, or the regenerated chart into
-`_pictures/Forecasting.tsx`.
+Headlines are split into words on the server (`SplitWords`), so the words are
+in the HTML from the first byte. With reduced motion or no script, a split
+headline reads exactly like plain text.
 
 ## Security
 
@@ -136,18 +178,20 @@ Chosen with the 2025–2026 Next.js and Payload advisories in mind.
   any version published less than 24 hours ago and lets only esbuild run an
   install script (`pnpm-workspace.yaml`).
 - **The public page is static HTML.** It reads the CMS on the server through
-  Payload's Local API when it is built or revalidated; visitors never touch the
-  database or the API.
+  Payload's Local API when it is built or revalidated. The only write a visitor
+  can make is the enquiry form, guarded as described above.
 - **Nothing in the API is public.** Every collection and global needs a signed-in
-  user to read over `/api`. GraphQL is switched off. Cross-origin requests
-  carrying the admin cookie are ignored.
+  user to read over `/api`, and enquiries can't be created there at all.
+  GraphQL is switched off. Cross-origin requests carrying the admin cookie are
+  ignored.
 - **The image optimizer is off** (`/_next/image` answers 404), since that is
   where Next.js's critical 2026 RCE lived and this site does not use it. There
   are no file uploads at all.
-- **Accounts**: two roles; editors can't create accounts, delete products or
-  promote themselves. Passwords need 12+ characters; five wrong ones lock the
-  account for 15 minutes; sessions last two hours in an `HttpOnly`,
-  `SameSite=Strict` cookie that is `Secure` in production. No API keys.
+- **Accounts**: two roles; editors can't create accounts, delete capabilities
+  or enquiries, or promote themselves. Passwords need 12+ characters; five
+  wrong ones lock the account for 15 minutes; sessions last two hours in an
+  `HttpOnly`, `SameSite=Strict` cookie that is `Secure` in production. No API
+  keys.
 - **No open sign-up.** Until an account exists, Payload lets anyone create the
   first user. This app creates it from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and in
   production refuses to start without them.
@@ -156,8 +200,8 @@ Chosen with the 2025–2026 Next.js and Payload advisories in mind.
   COOP and a Permissions-Policy. Fonts are self-hosted, and the admin's avatar
   doesn't use Gravatar, so no visitor or editor request goes to a third party.
 - **The database account can reach one database only** (`readWrite` on
-  `larch`), Atlas only accepts TLS connections, and each server instance keeps a
-  pool of at most 10 connections.
+  `pibyte`), Atlas only accepts TLS connections, and each server instance keeps
+  a pool of at most 10 connections.
 
 Known gaps, deliberately left for now:
 
@@ -165,10 +209,10 @@ Known gaps, deliberately left for now:
   static pages, and the per-request nonces that would remove it would also make
   the page dynamic.
 - There is no email adapter, so a password-reset email is written to the server
-  log rather than sent. Add one (e.g. `@payloadcms/email-resend`) before real
-  editors rely on it.
+  log rather than sent, and new enquiries send no notification. Add one (e.g.
+  `@payloadcms/email-resend`) before real editors rely on either.
 - Login throttling is per account, not per IP address. On Vercel, add the
-  firewall rate limit described under "Deploying to Vercel".
+  firewall rate limits described under "Deploying to Vercel".
 - Atlas has to accept connections from any IP address, because Vercel's
   functions have no fixed outbound addresses (fixed ones need Vercel Secure
   Compute). The database is protected by its password, TLS and a user limited
@@ -184,25 +228,26 @@ survives deploys (Vercel throws its file system away each time).
 Sign in at [cloud.mongodb.com](https://cloud.mongodb.com).
 
 1. **Create a cluster.** Free (M0) is enough to try it; use a paid tier for a
-   live site, since the free tier has no backups. Choose AWS, N. Virginia
-   (`us-east-1`), next to Vercel's default function region (Washington, D.C.,
-   `iad1`).
+   live site, since the free tier has no backups. Pick the region nearest your
+   Vercel function region. Vercel's default is Washington, D.C. (`iad1`), next
+   to AWS `us-east-1`. For visitors in India, set both to Mumbai: Vercel
+   `bom1`, AWS `ap-south-1`.
 2. **Security → Database Access → Add New Database User.**
-   - Password authentication, user `larch-app`, with an autogenerated password.
-     Copy the password.
+   - Password authentication, user `pibyte-app`, with an autogenerated
+     password. Copy the password.
    - Under privileges choose **Add Specific Privilege**: role `readWrite`,
-     database `larch`. A leaked password then reaches nothing else.
+     database `pibyte`. A leaked password then reaches nothing else.
 3. **Security → Network Access → Add IP Address → Allow access from anywhere**
    (`0.0.0.0/0`). Vercel's functions have no fixed addresses, so Atlas can't
    list them.
 4. **Connect → Drivers**, and copy the connection string.
    - Put the password in place of `<db_password>`.
-   - Add the database name `larch` straight after `.net/`. Without it the data
-     would go to a database called `test`, which `larch-app` isn't allowed to
-     write to.
+   - Add the database name `pibyte` straight after `.net/`. Without it the
+     data would go to a database called `test`, which `pibyte-app` isn't
+     allowed to write to.
 
    ```
-   mongodb+srv://larch-app:PASSWORD@cluster0.abcde.mongodb.net/larch?retryWrites=true&w=majority&appName=Cluster0
+   mongodb+srv://pibyte-app:PASSWORD@cluster0.abcde.mongodb.net/pibyte?retryWrites=true&w=majority&appName=Cluster0
    ```
 
 Make a secret for signing admin sessions:
@@ -226,18 +271,19 @@ otherwise the content goes into one called `test`.
    commands as they are.
 4. **Environment Variables**: add these before the first deploy.
 
-| Name | Value |
-|---|---|
-| `PAYLOAD_SECRET` | the secret from step 1 |
-| `DATABASE_URL` | the `mongodb+srv://…/larch?…` string |
-| `ADMIN_EMAIL` | the first admin's email |
-| `ADMIN_PASSWORD` | 12+ characters; only used while there is no account |
-| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, so Vercel installs with the pnpm version pinned in `package.json` (10.28.0), which honours the 24-hour release delay and the install-script allow-list |
+| Name | Required | Value |
+|---|---|---|
+| `PAYLOAD_SECRET` | Yes | The secret from step 1: 32+ random characters. Signs admin sessions and salts the form's IP hashes. Never change it casually: every editor is signed out |
+| `DATABASE_URL` | Yes | The `mongodb+srv://…/pibyte?…` string. (`MONGODB_URI`, as the Atlas integration names it, also works) |
+| `ADMIN_EMAIL` | First deploy | The first admin's email. Only read while the database has no accounts |
+| `ADMIN_PASSWORD` | First deploy | 12+ characters. Only read while the database has no accounts |
+| `ENABLE_EXPERIMENTAL_COREPACK` | Yes | `1`, so Vercel installs with the pnpm pinned in `package.json` (10.28.0), which honours the 24-hour release delay and the install-script allow-list |
+| `NEXT_PUBLIC_SERVER_URL` | No | Only to use the admin from an extra domain that isn't this project's, e.g. `https://cms.example.com`. Vercel's own domains work without it |
 
 5. Deploy.
 
 The build log should show pnpm 10.28.0 and Node 22. On the first deploy only,
-you should also see `Created the first admin` and `Seeding the Larch content`.
+you should also see `Created the first admin` and `Seeding the PiByte content`.
 The route list should include `○ /`, `○ /icon.svg`, `○ /apple-icon.png`,
 `○ /opengraph-image-….png` and `○ /robots.txt`, and the experiments line
 `✓ globalNotFound`. Node is pinned to 22 by `engines` in `package.json`, which
@@ -256,42 +302,45 @@ If the build stops:
 
 You don't need to set a site URL. The admin accepts its session cookie only
 from the project's production domain, its branch URLs and the deployment's own
-URL, which Vercel provides (`src/payload.config.ts`). To use the admin from
-another domain as well, set `NEXT_PUBLIC_SERVER_URL` to it.
+URL, which Vercel provides (`src/payload.config.ts`).
 
 ### 3. After the first deploy
 
 Check the live site, at `https://<your-project>.vercel.app`:
 
-- The opening plays (the letters close up, the larch draws itself), then
-  the opener's tree grows behind the headline, and the headlines rise word
-  by word as you scroll. Each product's picture loops, and the close turns
+- The opening plays (the letters close up, the π draws itself), then the
+  opener's routing tree grows behind the headline, and the headlines rise word
+  by word as you scroll. Each capability's picture loops, and the close turns
   through its last word.
-- The tab shows the larch icon, and `/robots.txt` and `/some-missing-page`
-  (the larch 404) answer.
+- The tab shows the π icon, and `/robots.txt` and `/some-missing-page` (the
+  PiByte 404) answer.
 - Pasting the address into a chat or social post shows the share picture.
+- Leave your own email in the opener's form. It appears under **Enquiries**.
 
 Then:
 
 1. Open `https://<your-project>.vercel.app/admin`, sign in, and change the
    password from your account page.
-2. In **Settings → Environment Variables**, delete `ADMIN_PASSWORD` and
+2. **Replace the placeholder contact details** in **Site settings**.
+3. In **Settings → Environment Variables**, delete `ADMIN_PASSWORD` and
    `ADMIN_EMAIL`. They are only read when the database has no accounts.
-3. Scope `DATABASE_URL` and `PAYLOAD_SECRET` to **Production** only.
+4. Scope `DATABASE_URL` and `PAYLOAD_SECRET` to **Production** only.
    Otherwise preview deployments would read and write the live content.
-   For previews, add a second database user limited to `larch-preview`, and
+   For previews, add a second database user limited to `pibyte-preview`, and
    add the same names scoped to **Preview**: a string ending
-   `/larch-preview?…`, its own secret, and `ADMIN_*`. Or turn preview
+   `/pibyte-preview?…`, its own secret, and `ADMIN_*`. Or turn preview
    deployments off.
-4. **Domains**: add your domain. The admin follows it automatically.
+5. **Domains**: add your domain. The admin follows it automatically.
    Afterwards, use that domain (not `<project>.vercel.app`) for `/admin`, or
    add the old address with `NEXT_PUBLIC_SERVER_URL`. Redeploy once after
    adding it, so the share picture's link (which is written at build time)
    names the new domain.
-5. **Firewall → Rate limiting**: add a rule for `/api/users/login`, for
+6. **Firewall → Rate limiting**: add a rule for `/api/users/login`, for
    example 10 requests a minute per IP. Payload's own lockout is per account;
-   this adds a limit per IP address. One rule is included on the Hobby plan.
-6. Keep **Deployment Protection** on for previews (the default).
+   this adds a limit per IP address. If your plan allows a second rule, add
+   one for `POST` requests to `/` (the enquiry form), for example 10 a minute
+   per IP.
+7. Keep **Deployment Protection** on for previews (the default).
 
 The Vercel Toolbar on preview deployments loads from `vercel.live`, which the
 site's content security policy blocks. Turn the toolbar off for the project if
@@ -321,49 +370,33 @@ link), then `pnpm build` and `pnpm start`.
 
 ## Verified
 
-Checked with Playwright against a production build in this container. These
-runs used the SQLite adapter the app started with. Since the switch to MongoDB,
-the app type-checks and compiles, but it hasn't been run against a MongoDB
-server here, because none was available in the container. The page code and
-the admin's rules are unchanged; only the adapter and its connection settings
-are new.
+Checked in December 2026 with Playwright against a production build in this
+container. No MongoDB server could run there, so these runs used Payload's
+SQLite adapter in place of MongoDB. The MongoDB build type-checks and
+compiles. The page and admin code are the same either way.
 
-**Launch check, December 2026.** A production build (SQLite standing in for
-MongoDB again, since no MongoDB server could run in the container; the MongoDB
-build compiles) driven by Playwright at 1440 and 390 wide, and with reduced
-motion:
+- **Motion**, at 1440 and 390 wide and with reduced motion:
+  - The opening runs about 4.3 s, draws the π and hands over.
+  - Every headline in all eleven sections rises word by word, and the fades,
+    the capability pictures, the research card and the team cards enter.
+  - Both canvas scenes draw, the close's last word turns, and with reduced
+    motion all of it is simply shown, with nothing running.
+- **Assets**: Jost and Newsreader (normal and italic) load from this origin;
+  no request fails, no console error, no CSP violation, no horizontal scroll,
+  in light and dark. The icons, share picture, `/robots.txt` and the 404 are
+  served.
+- **Enquiry form**:
+  - A valid address is saved, lowercased; the same address again is not.
+  - A bot-speed submit and a filled hidden field are answered but not saved.
+  - The sixth send in an hour from one address gets the error message.
+  - An invalid address gets its message.
+  - Anonymous `GET` and `POST` on `/api/enquiries` get 403, and even a
+    signed-in admin can't create one over the API.
+- **Admin**: sign-in works. The dashboard lists Capabilities, Enquiries, Home
+  page, Users and Site settings. The Home page has the Opener, Layout,
+  Why PiByte, Applied research, Team and Close tabs.
 
-- The opening runs about 4.3 s and hands over; every headline in all ten
-  sections rises word by word, every fade and picture entrance plays, both
-  canvas scenes draw, the close's last word turns, and with reduced motion all
-  of it is simply shown, with nothing running.
-- Jost and Newsreader (normal and italic) load from this origin; no request
-  fails, no console error, no CSP violation, no horizontal scroll.
-- `/favicon.ico`, `/icon.svg`, `/apple-icon.png`, the share picture and
-  `/robots.txt` are served, the page carries Open Graph and Twitter card tags,
-  the admin uses the same icon, and an unknown address gets the larch 404
-  with status 404.
-
-- **Same page as the static demo.** Full-page screenshots of both, with reduced
-  motion, at 1440 and 390 wide: every section the same height and the same
-  total length (9,794 px and 9,313 px). The only pixel differences are the two
-  canvas scenes' still frames, which depend on timing.
-- **Layout.** No horizontal scroll and no text off screen at 320, 360, 390, 768,
-  1024, 1280, 1440, 1920 and 2560 wide, in light and dark. No page errors or
-  console errors, and no hydration warnings in development either.
-- **Motion and interactions.**
-  - The opening plays, hands over, and is skipped by a key.
-  - Headlines rise word by word; sections replay on return; the thesis lights up.
-  - The last word turns, and holds while paused.
-  - Pause, theme and the demos strip are remembered across a reload.
-  - The form shows both messages, and copy fills the clipboard.
-  - The Products menu closes after a link is chosen.
-- **Admin.**
-  - Sign-in works, and an edit to the opener's headline appears on the public
-    page without a rebuild.
-  - A `javascript:` link and a short password are refused.
-  - The editor role's limits hold (above).
-  - A foreign-origin request gets no user.
-  - Six wrong passwords lock the account.
-  - Anonymous `/api` reads get 403, `/api/graphql` and `/_next/image` 404,
-    and first-user sign-up is closed.
+The earlier Larch release was also checked against the static demo: same
+section heights and page length at 1440 and 390 wide, the editor role's limits,
+foreign-origin cookies refused, account lockout after wrong passwords, and
+`/api/graphql` and `/_next/image` answering 404.

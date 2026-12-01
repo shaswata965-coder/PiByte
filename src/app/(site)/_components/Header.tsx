@@ -2,44 +2,22 @@ import type { Product, Site } from '@/payload-types'
 
 import { Mark } from './Mark'
 
-const SECTIONS = [
-  { href: '#about', label: 'Why Larch' },
+/* The page's own sections, after the Capabilities menu. */
+export const SECTIONS = [
+  { href: '#about', label: 'Why PiByte' },
   { href: '#research', label: 'Research' },
+  { href: '#team', label: 'Team' },
   { href: '#contact', label: 'Contact' },
 ]
-
-/* The strip linking the repo's other demos, pinned above the header until
-   a visitor closes it (remembered; _lib/site.js). */
-export function DemoBanner({ links }: { links: NonNullable<Site['demoLinks']> }) {
-  if (!links.length) return null
-  return (
-    <aside className="demo-banner" id="demoBanner" aria-label="Other demos">
-      <div className="demo-banner-in">
-        <span className="demo-banner-label">More demos</span>
-        {links.map((l) => (
-          <a href={l.href} key={l.id ?? l.href}>
-            {l.label}
-            {l.reference ? <span className="demo-banner-ref">· {l.reference}</span> : null}
-          </a>
-        ))}
-        <button className="demo-banner-x" id="demoBannerClose" type="button" aria-label="Hide the demos banner">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
-            <path d="M4 4l8 8M12 4l-8 8" />
-          </svg>
-        </button>
-      </div>
-    </aside>
-  )
-}
 
 export function Header({ products, site }: { products: Product[]; site: Site }) {
   return (
     <div className="hdr-wrap" id="hdr">
       <header className="hdr">
         <div className="hdr-left">
-          <a className="brand" href="#top" aria-label="Larch, back to top">
+          <a className="brand" href="#top" aria-label="PiByte, back to top">
             <Mark />
-            <span className="wordmark">larch</span>
+            <span className="wordmark">pibyte</span>
           </a>
           <a className="btn btn-solid btn-sm hdr-cta-m" href="#contact">
             {site.headerCta}
@@ -48,7 +26,7 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
 
         <nav className="hdr-nav" aria-label="Main">
           <button className="nav-btn" type="button" popoverTarget="pop-products">
-            Products
+            Capabilities
             <svg viewBox="0 0 12 12" aria-hidden="true">
               <path d="M3 4.5 6 7.5 9 4.5" />
             </svg>
@@ -82,9 +60,6 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
               <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
             </svg>
           </button>
-          <a className="nav-link hdr-signin" href="#contact">
-            Sign in
-          </a>
           <a className="btn btn-solid btn-sm hdr-cta" href="#contact">
             {site.headerCta}
           </a>
@@ -98,7 +73,7 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
 
       <div className="drawer" id="drawer" popover="auto">
         <nav aria-label="Menu">
-          <p className="drawer-h">Products</p>
+          <p className="drawer-h">Capabilities</p>
           <ul role="list">
             {products.map((p) => (
               <li key={p.id}>
@@ -106,7 +81,7 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
               </li>
             ))}
           </ul>
-          <p className="drawer-h">Larch</p>
+          <p className="drawer-h">PiByte</p>
           <ul role="list">
             {SECTIONS.map((s) => (
               <li key={s.href}>

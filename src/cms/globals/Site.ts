@@ -2,10 +2,9 @@ import type { GlobalConfig } from 'payload'
 
 import { signedIn } from '../access'
 import { revalidateHome } from '../revalidate'
-import { safeHref } from '../validate'
 
-/* What every page shares: search snippet, header button, contact details,
-   footer, and the strip linking the repo's other demos. */
+/* What every page shares: search snippet, header buttons, contact details
+   and footer. */
 export const Site: GlobalConfig = {
   slug: 'site',
   label: 'Site settings',
@@ -19,7 +18,7 @@ export const Site: GlobalConfig = {
       tabs: [
         {
           name: 'seo',
-          label: 'Search',
+          label: 'Search and sharing',
           fields: [
             { name: 'title', type: 'text', required: true, maxLength: 70 },
             { name: 'description', type: 'textarea', required: true, maxLength: 200 },
@@ -33,15 +32,16 @@ export const Site: GlobalConfig = {
             {
               name: 'contact',
               type: 'group',
+              admin: { description: 'Shown in the close and the footer.' },
               fields: [
                 {
                   type: 'row',
                   fields: [
                     { name: 'email', type: 'email', required: true },
-                    { name: 'phone', type: 'text', required: true },
+                    { name: 'phone', type: 'text', admin: { description: 'Optional; hidden when empty.' } },
                   ],
                 },
-                { name: 'offices', type: 'text', required: true },
+                { name: 'location', type: 'text', required: true },
               ],
             },
           ],
@@ -52,28 +52,6 @@ export const Site: GlobalConfig = {
           fields: [
             { name: 'legal', type: 'textarea', required: true },
             { name: 'copyright', type: 'text', required: true },
-          ],
-        },
-        {
-          label: 'Demo strip',
-          fields: [
-            {
-              name: 'demoLinks',
-              label: 'Other demos',
-              type: 'array',
-              maxRows: 4,
-              admin: { description: 'The dark strip pinned above the header. Leave empty to hide it.' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'label', type: 'text', required: true },
-                    { name: 'reference', type: 'text', admin: { description: 'Shown after a dot on wide screens.' } },
-                    { name: 'href', label: 'Link', type: 'text', required: true, validate: safeHref },
-                  ],
-                },
-              ],
-            },
           ],
         },
       ],

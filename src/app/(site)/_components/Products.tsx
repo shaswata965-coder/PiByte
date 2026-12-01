@@ -6,15 +6,15 @@ import { Mark } from './Mark'
 import { MotionButton } from './MotionButton'
 import { SplitWords } from './SplitWords'
 
-/* The exploded menu: every product's name in very large serif. On hover a
-   row turns white and its icon and description slide in. */
+/* The exploded menu: every capability's name in very large serif. On hover
+   a row turns white and its icon and description slide in. */
 export function ProductMenu({ products }: { products: Product[] }) {
   return (
     <section className="menu rm-lichen" id="products" aria-labelledby="menu-h">
       <h2 className="sr-only" id="menu-h">
-        Products
+        Capabilities
       </h2>
-      <nav className="wrap" aria-label="Explore our products">
+      <nav className="wrap" aria-label="Explore our capabilities">
         <ul className="menu-list" role="list">
           {products.map((p, i) => {
             const { Icon } = PICTURES[p.picture]
@@ -47,7 +47,7 @@ export function ProductMenu({ products }: { products: Product[] }) {
   )
 }
 
-/* A full-bleed product hero: its looping picture behind, copy over it. */
+/* A full-bleed capability hero: its looping picture behind, copy over it. */
 export function ProductSection({ product: p }: { product: Product }) {
   const { Picture } = PICTURES[p.picture]
   const gradient = p.room === 'dawn' ? ' ph-gradient' : ''
@@ -63,7 +63,7 @@ export function ProductSection({ product: p }: { product: Product }) {
         <div className="ph-copy">
           <p className="eyebrow-wm" data-at-fade="">
             <Mark />
-            <span className="wordmark">larch</span> {p.name}
+            <span className="wordmark">pibyte</span> {p.name}
           </p>
           <h2 id={`${p.slug}-h`} className="t-h2" data-at="">
             <SplitWords text={p.headline} />

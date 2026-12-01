@@ -1,14 +1,17 @@
 /* ===========================================================================
-   LARCH — the product pictures
+   PIBYTE — the capability pictures
    ---------------------------------------------------------------------------
-   Each product hero has one large picture, built in HTML and SVG from the
-   page's tokens so its text is real text and it themes with the page:
+   Each capability hero has one large picture, built in HTML and SVG from the
+   page's tokens so its text is real text and it themes with the page. Their
+   names and figures are sample data:
 
-       credit       a phone: the score counts up, reasons arrive, a decision
-       governance   the model card, made like a metal payment card
-       fraud        a live payments monitor and an open case with its ring
-       forecasting  the cash forecast on a floating slab, a pin at the low
-       risk         a donut of risk by factor, before and after a hedge
+       assistant    a phone: the grounding score counts up, sources arrive,
+                    the answer is given
+       evaluation   the evaluation card, made like a metal payment card
+       knowledge    a live document monitor and an open conflict in the graph
+       learning     accuracy kept up by updates on a floating slab, with a pin
+       deployment   a donut of the memory to serve a model, before and after
+                    compression
 
    Every picture is sized in em, and its font-size comes from the stage it
    sits in (container units), so it scales with the viewport as one piece.
@@ -39,9 +42,9 @@
 .tag-bad  { color: var(--bad);  background: color-mix(in srgb, var(--bad) 14%, var(--ui)); }
 .tag-warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--ui)); }
 
-/* =========================================================== credit: phone */
-.a-credit { font-size: clamp(6px, min(1.62cqh, 2.7cqw), 16px); width: 23em; height: 47em; }
-@container (max-width: 700px) { .a-credit { font-size: min(3.3cqw, 12.5px); align-self: start; } .a-credit .chip-b { right: -2.5em; } .a-credit .chip-a { left: -2.5em; } }
+/* ======================================================= assistant: phone */
+.a-assist { font-size: clamp(6px, min(1.62cqh, 2.7cqw), 16px); width: 23em; height: 47em; }
+@container (max-width: 700px) { .a-assist { font-size: min(3.3cqw, 12.5px); align-self: start; } .a-assist .chip-b { right: -2.5em; } .a-assist .chip-a { left: -2.5em; } }
 .phone {
   position: absolute; inset: 0;
   padding: .55em; border-radius: 3.7em;
@@ -82,16 +85,16 @@
 .ps-dial svg { width: 100%; height: auto; overflow: visible; }
 .dial-track, .dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
 .dial-track { stroke: var(--ui2); }
-.dial-fill { stroke: var(--s1); stroke-dasharray: 100; stroke-dashoffset: 25.1; }
+.dial-fill { stroke: var(--s1); stroke-dasharray: 100; stroke-dashoffset: 6; }
 .dial-cut { stroke: var(--ui-ink); stroke-width: 2.5; stroke-linecap: round; }
-@property --score { syntax: '<integer>'; inherits: false; initial-value: 712; }
+@property --score { syntax: '<integer>'; inherits: false; initial-value: 94; }
 .dial-num {
   position: absolute; left: 0; right: 0; bottom: .1em; text-align: center;
   font-size: 3.4em; font-weight: 500; letter-spacing: -.02em; line-height: 1;
   font-variant-numeric: tabular-nums;
-  --score: 712; counter-reset: score var(--score);
+  --score: 94; counter-reset: score var(--score);
 }
-.dial-num::after { content: counter(score); }
+.dial-num::after { content: counter(score) "%"; }
 .dial-cap { display: block; margin-top: .45em; text-align: center; font-size: .78em; color: var(--ui-ink-2); }
 
 .ps-reasons { list-style: none; margin: 1.3em 0 0; padding: 0; display: grid; gap: .85em; }
@@ -110,13 +113,13 @@
 .ps-actions span { display: grid; place-items: center; height: 2.9em; border-radius: 100rem; font-weight: 500; font-size: .88em; border: 1.5px solid var(--ui-line); }
 .ps-actions span:last-child { background: var(--ui-ink); color: var(--ui); border-color: var(--ui-ink); }
 
-.a-credit .chip-a { left: -5.5em; top: 66%; }
-.a-credit .chip-b { right: -6.5em; top: 13%; display: grid; gap: .15em; }
+.a-assist .chip-a { left: -5.5em; top: 66%; }
+.a-assist .chip-b { right: -6.5em; top: 13%; display: grid; gap: .15em; }
 .chip-b b { font-weight: 600; }
 .chip-b span { font-size: .85em; color: var(--ui-ink-2); }
 .chip-dot { width: .6em; height: .6em; border-radius: 50%; background: var(--good); flex: none; }
 
-/* ================================================ governance: model card */
+/* =========================================== evaluation: evaluation card */
 .a-card { font-size: clamp(6px, min(2.1cqh, 2.05cqw), 17px); width: 36em; height: 30em; perspective: 90em; }
 @container (max-width: 700px) { .a-card { font-size: min(2.6cqw, 13px); } }
 .card-float { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(16deg) rotateY(-20deg) rotateZ(5deg); }
@@ -165,9 +168,9 @@
   border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, #000 42%, transparent), transparent);
 }
 
-/* ======================================================= fraud: monitor */
-.a-fraud { font-size: clamp(6px, min(2.2cqh, 1.95cqw), 16px); width: 46em; height: 37em; }
-@container (max-width: 700px) { .a-fraud { font-size: min(2.12cqw, 12px); } }
+/* ================================================== knowledge: monitor */
+.a-graph { font-size: clamp(6px, min(2.2cqh, 1.95cqw), 16px); width: 46em; height: 37em; }
+@container (max-width: 700px) { .a-graph { font-size: min(2.12cqw, 12px); } }
 .win {
   position: absolute; left: 0; top: 0; width: 34em; overflow: hidden;
   border-radius: 1em; background: var(--ui); color: var(--ui-ink); box-shadow: var(--shadow-lift);
@@ -193,7 +196,7 @@
 .row.hot .c-risk i { --c: var(--bad); }
 .row.warm .c-risk i { --c: var(--warn); }
 .c-st { text-align: right; }
-@container (max-width: 520px) { .a-fraud .c-time { display: none; } .a-fraud .feed-head, .a-fraud .row { grid-template-columns: minmax(0, 1fr) 6.6em 5.3em 5.4em; } }
+@container (max-width: 520px) { .a-graph .c-time { display: none; } .a-graph .feed-head, .a-graph .row { grid-template-columns: minmax(0, 1fr) 6.6em 5.3em 5.4em; } }
 
 .case {
   position: absolute; right: 0; bottom: 0; width: 20.5em;
@@ -214,9 +217,9 @@
 .case-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; padding-top: .9em; border-top: 1px solid var(--ui-line); font-weight: 600; font-variant-numeric: tabular-nums; }
 .case-foot small { display: block; font-size: .7em; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-ink-2); margin-bottom: .2em; }
 
-/* ===================================================== forecasting: slab */
-.a-fc { font-size: clamp(6px, min(2.2cqh, 2.05cqw), 18px); width: 42em; height: 34em; perspective: 110em; }
-@container (max-width: 700px) { .a-fc { font-size: min(2.3cqw, 13px); } }
+/* ======================================================== learning: slab */
+.a-learn { font-size: clamp(6px, min(2.2cqh, 2.05cqw), 18px); width: 42em; height: 34em; perspective: 110em; }
+@container (max-width: 700px) { .a-learn { font-size: min(2.3cqw, 13px); } }
 .slab-bob { position: absolute; left: 6em; top: 4em; width: 30em; height: 22.5em; transform-style: preserve-3d; }
 .slab { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-32deg); }
 .slab-face {
@@ -234,7 +237,11 @@
 .f-floor { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 6 5; }
 .f-floor-t { fill: var(--bad); }
 .f-today { stroke: var(--ui-ink-2); stroke-width: 1; stroke-dasharray: 2 4; }
-.f-band { fill: color-mix(in srgb, var(--s2) 34%, transparent); }
+.f-band { fill: color-mix(in srgb, var(--s1) 18%, transparent); }
+.f-old { fill: none; stroke: var(--ui-ink-2); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 5 4; }
+.f-old-t { fill: var(--ui-ink-2); }
+.f-p50-t { fill: var(--s1); font-weight: 600; }
+.f-today-t { font-size: 11px; }
 .f-p50 { fill: none; stroke: var(--s1); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
 .f-act { fill: none; stroke: var(--ui-ink); stroke-width: 2.5; stroke-linejoin: round; }
 .f-now { fill: var(--ui-ink); stroke: var(--ui); stroke-width: 2; }
@@ -263,8 +270,8 @@
 .m2 { width: 18em; height: 7em; right: -1em; top: 3em; }
 .m3 { width: 26em; height: 8em; left: 14em; bottom: -.5em; }
 
-/* =========================================================== risk: donut */
-.a-risk { font-size: clamp(6px, min(2.6cqh, 2.3cqw), 19px); width: 38em; height: 26em; }
+/* ===================================================== deployment: donut */
+.a-deploy { font-size: clamp(6px, min(2.6cqh, 2.3cqw), 19px); width: 38em; height: 26em; }
 
 .donut-wrap {
   position: absolute; left: 0; top: 0; width: 26em; height: 26em;
@@ -280,12 +287,12 @@
   stroke-dasharray: calc(var(--len) - .9) calc(100.9 - var(--len));
   stroke-dashoffset: calc(var(--off) * -1);
 }
-/* Resting frame: after the hedge. */
-.ds1 { stroke: var(--s1); --len: 21; --off: 0; }
-.ds2 { stroke: var(--s2); --len: 26; --off: 21; }
-.ds3 { stroke: var(--s3); --len: 22; --off: 47; }
-.ds4 { stroke: var(--s4); --len: 17; --off: 69; }
-.ds5 { stroke: var(--s5); --len: 14; --off: 86; }
+/* Resting frame: after compression. */
+.ds1 { stroke: var(--s1); --len: 31; --off: 0; }
+.ds2 { stroke: var(--s2); --len: 26; --off: 31; }
+.ds3 { stroke: var(--s3); --len: 22; --off: 57; }
+.ds4 { stroke: var(--s4); --len: 12; --off: 79; }
+.ds5 { stroke: var(--s5); --len: 9; --off: 91; }
 .donut-mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .35em; text-align: center; color: var(--ui-ink); }
 .dm-cap { font-size: .82em; color: var(--ui-ink-2); }
 .dm-val { font-size: 2.6em; font-weight: 500; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -293,7 +300,7 @@
 .swap { display: inline-grid; }
 .swap > span { grid-area: 1 / 1; }
 .swap .v-a { opacity: 0; }
-.legend { list-style: none; margin: 0; padding: 0; position: absolute; left: 27.5em; top: 2.2em; display: grid; gap: .65em; width: 13em; }
+.legend { list-style: none; margin: 0; padding: 0; position: absolute; left: 27.5em; top: 2.2em; display: grid; gap: .65em; width: 14em; }
 .legend li {
   display: flex; align-items: center; gap: .6em; padding: .6em .9em; border-radius: .8em;
   background: var(--ui); color: var(--ui-ink); box-shadow: var(--shadow-lift); font-size: .9em;
@@ -302,29 +309,29 @@
 .legend b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; justify-items: end; }
 .lg1 i { background: var(--s1); } .lg2 i { background: var(--s2); } .lg3 i { background: var(--s3); } .lg4 i { background: var(--s4); } .lg5 i { background: var(--s5); }
 @container (max-width: 700px) {
-  .a-risk { width: 26em; height: 36.5em; font-size: min(3.3cqw, 2.55cqh, 13px); }
+  .a-deploy { width: 26em; height: 36.5em; font-size: min(3.3cqw, 2.55cqh, 13px); }
   .legend { left: 0; top: 27.5em; width: 26em; grid-template-columns: 1fr 1fr; gap: .5em; }
   .legend li { animation: none !important; }
 }
 
-/* ======================================================= newsletter bubble */
-.bub-head { transform-box: view-box; transform-origin: 80px 104px; }
+/* ==================================================== research: network */
+/* (its nodes light in turn; see the loops below) */
 
 /* ===========================================================================
    Depth under the pointer
-   js/site.js sets --px and --py (-1 to 1) on a product hero while a mouse
+   _lib/site.js sets --px and --py (-1 to 1) on a capability hero while a mouse
    moves over it. Floating parts shift against it by a few pixels, through
-   the translate property so they keep their own loops; the model card
+   the translate property so they keep their own loops; the evaluation card
    tilts toward it.
    ========================================================================= */
 .card-tilt { position: absolute; inset: 0; transform-style: preserve-3d; }
-.a-credit .phone, .a-credit .chip, .win, .case, .donut-wrap, .legend, .slab-bob, .mist {
+.a-assist .phone, .a-assist .chip, .win, .case, .donut-wrap, .legend, .slab-bob, .mist {
   transition: translate 1s var(--e1);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .a-credit .phone { translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -5px); }
-  .a-credit .chip-a { translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 14px); }
-  .a-credit .chip-b { translate: calc(var(--px, 0) * 24px) calc(var(--py, 0) * 16px); }
+  .a-assist .phone { translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -5px); }
+  .a-assist .chip-a { translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 14px); }
+  .a-assist .chip-b { translate: calc(var(--px, 0) * 24px) calc(var(--py, 0) * 16px); }
   .card-tilt { transform: rotateY(calc(var(--px, 0) * 10deg)) rotateX(calc(var(--py, 0) * -8deg)); transition: transform 1.1s var(--e1); }
   .win { translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -6px); }
   .case { translate: calc(var(--px, 0) * 20px) calc(var(--py, 0) * 14px); }
@@ -335,26 +342,26 @@
   .legend { translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 12px); }
 }
 
-/* The risk legend points at its slice: hover a row, the others step back. */
+/* The deployment legend points at its slice: hover a row, the others step back. */
 .d-seg, .legend li { transition: opacity .35s var(--e1), scale .35s var(--e1); }
-.a-risk[data-focus] .d-seg { opacity: .22; }
-.a-risk[data-focus="1"] .ds1, .a-risk[data-focus="2"] .ds2, .a-risk[data-focus="3"] .ds3,
-.a-risk[data-focus="4"] .ds4, .a-risk[data-focus="5"] .ds5 { opacity: 1; }
+.a-deploy[data-focus] .d-seg { opacity: .22; }
+.a-deploy[data-focus="1"] .ds1, .a-deploy[data-focus="2"] .ds2, .a-deploy[data-focus="3"] .ds3,
+.a-deploy[data-focus="4"] .ds4, .a-deploy[data-focus="5"] .ds5 { opacity: 1; }
 .legend li:hover { scale: 1.04; }
 
-/* The forecast's low point keeps a slow ring going out. */
+/* The pinned point keeps a slow ring going out. */
 .f-ring { fill: none; stroke: var(--s1); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 
 /* ===========================================================================
    The loops
    Each one is short, with its holds kept brief so the picture is always on
    its way somewhere, and each restarts from its first frame whenever its
-   section comes back on screen (js/site.js).
+   section comes back on screen (_lib/site.js).
    ========================================================================= */
 @media (prefers-reduced-motion: no-preference) {
-  /* credit: a 9s cycle. Count, reasons, decision, the saved note, a short
+  /* assistant: a 9s cycle. Score, sources, answer, the audit note, a short
      hold; the phone floats the whole time. */
-  .a-credit { --loop: 9s; }
+  .a-assist { --loop: 9s; }
   .phone { animation: float-y 6s ease-in-out infinite alternate; }
   .dial-num { animation: cr-score var(--loop) infinite, cr-fade var(--loop) linear infinite; }
   .dial-fill { animation: cr-dial var(--loop) infinite; }
@@ -370,17 +377,17 @@
   .ps-decision { animation: cr-dec var(--loop) var(--e1) infinite both; }
   .ps-decision .tag { animation: cr-glow var(--loop) ease-out infinite both; }
   .ps-actions span:last-child { animation: cr-press var(--loop) var(--e1) infinite both; }
-  .a-credit .chip-a { animation: cr-chip var(--loop) var(--e1) infinite both; }
-  .a-credit .chip-b { animation: drift-y 5s ease-in-out infinite alternate; }
+  .a-assist .chip-a { animation: cr-chip var(--loop) var(--e1) infinite both; }
+  .a-assist .chip-b { animation: drift-y 5s ease-in-out infinite alternate; }
 
-  /* governance: the card turns through the light and back. */
+  /* evaluation: the card turns through the light and back. */
   .card-float { animation: card-turn 7s ease-in-out infinite alternate; }
   .mc-sheen { animation: sheen 7s ease-in-out infinite alternate; }
   .card-shadow { animation: card-shadow 7s ease-in-out infinite alternate; }
   .mc-seal svg { animation: seal 7s ease-in-out infinite; }
 
-  /* fraud: the feed never stops; held payments glow; the live light
-     blinks; money keeps moving round the ring and each account pulses. */
+  /* knowledge: the feed never stops; conflicts glow; the live light
+     blinks; the conflict keeps tracing round the ring and each record pulses. */
   .feed-track { animation: feed 26s linear infinite; }
   .row.hot { animation: hot 2.2s ease-in-out infinite alternate; }
   .win-live::before { animation: live 1.4s ease-in-out infinite; }
@@ -393,9 +400,9 @@
   .net-acc circle:nth-child(6) { animation-delay: -2s; } .net-acc circle:nth-child(7) { animation-delay: -2.4s; }
   .case { animation: drift-y 6s ease-in-out infinite alternate; }
 
-  /* forecasting: the slab floats; the forecast draws itself, its range
-     fills, the pin drops onto the low point and rings. */
-  .a-fc { --loop: 9s; }
+  /* learning: the slab floats; the kept-current line draws itself, its
+     spread fills, the pin drops onto it and rings. */
+  .a-learn { --loop: 9s; }
   .slab-bob { animation: bob 6s ease-in-out infinite alternate; }
   .slab-shadow { animation: bob-shadow 6s ease-in-out infinite alternate; }
   .f-p50 { animation: fc-draw var(--loop) var(--e1) infinite both; }
@@ -407,19 +414,19 @@
   .m2 { animation-duration: 15s; animation-direction: alternate-reverse; }
   .m3 { animation-duration: 14s; }
 
-  /* risk: before the hedge, then after, then back; the legend floats. */
-  .a-risk { --loop: 9s; }
+  /* deployment: before compression, then after, then back; the legend floats. */
+  .a-deploy { --loop: 9s; }
   .d-seg { animation: var(--loop) cubic-bezier(.65, 0, .35, 1) infinite both; }
   .ds1 { animation-name: dn1; } .ds2 { animation-name: dn2; } .ds3 { animation-name: dn3; } .ds4 { animation-name: dn4; } .ds5 { animation-name: dn5; }
-  .a-risk .swap .v-a { animation: swap-a var(--loop) infinite both; }
-  .a-risk .swap .v-b { animation: swap-b var(--loop) infinite both; }
+  .a-deploy .swap .v-a { animation: swap-a var(--loop) infinite both; }
+  .a-deploy .swap .v-b { animation: swap-b var(--loop) infinite both; }
   .dm-val { animation: val-pop var(--loop) var(--e1) infinite both; }
   .legend li { animation: drift-y 5s ease-in-out infinite alternate; }
   .legend li:nth-child(2n) { animation-delay: -1.6s; }
   .legend li:nth-child(3n) { animation-delay: -3.2s; }
 
-  /* newsletter: the editor tilts her head. */
-  .bub-head { animation: tilt 5s ease-in-out infinite alternate; }
+  /* research: a signal passes through the network, layer by layer. */
+  .bub-node { animation: node 2.4s ease-in-out infinite; }
 }
 
 /* Each picture drifts a little against the scroll as its section passes,
@@ -432,9 +439,9 @@
 @keyframes scroll-drift { from { translate: 0 5vh; } to { translate: 0 -5vh; } }
 
 @keyframes float-y { from { transform: translateY(-.5em); } to { transform: translateY(.5em); } }
-@keyframes cr-score { 0%, 4% { --score: 300; animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 24%, 100% { --score: 712; } }
+@keyframes cr-score { 0%, 4% { --score: 40; animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 24%, 100% { --score: 94; } }
 @keyframes cr-fade { 0% { opacity: 0; } 3%, 88% { opacity: 1; } 93%, 100% { opacity: 0; } }
-@keyframes cr-dial { 0%, 4% { stroke-dashoffset: 100; animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 24%, 88% { stroke-dashoffset: 25.1; } 95%, 100% { stroke-dashoffset: 100; } }
+@keyframes cr-dial { 0%, 4% { stroke-dashoffset: 100; animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 24%, 88% { stroke-dashoffset: 6; } 95%, 100% { stroke-dashoffset: 100; } }
 @keyframes cr-r0 { 0%, 26% { opacity: 0; transform: translateY(.8em); } 31%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
 @keyframes cr-r1 { 0%, 30% { opacity: 0; transform: translateY(.8em); } 35%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
 @keyframes cr-r2 { 0%, 34% { opacity: 0; transform: translateY(.8em); } 39%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
@@ -476,17 +483,17 @@
 @keyframes fc-ring { 0%, 38% { opacity: 0; transform: scale(1); } 40% { opacity: .9; transform: scale(1); } 56%, 100% { opacity: 0; transform: scale(3.2); } }
 @keyframes mist { from { transform: translateX(-2em); opacity: .65; } to { transform: translateX(2em); opacity: 1; } }
 
-/* Before: 34 22 18 14 12. After: 21 26 22 17 14. */
-@keyframes dn1 { 0%, 30% { --len: 34; --off: 0; } 42%, 80% { --len: 21; --off: 0; } 92%, 100% { --len: 34; --off: 0; } }
-@keyframes dn2 { 0%, 30% { --len: 22; --off: 34; } 42%, 80% { --len: 26; --off: 21; } 92%, 100% { --len: 22; --off: 34; } }
-@keyframes dn3 { 0%, 30% { --len: 18; --off: 56; } 42%, 80% { --len: 22; --off: 47; } 92%, 100% { --len: 18; --off: 56; } }
-@keyframes dn4 { 0%, 30% { --len: 14; --off: 74; } 42%, 80% { --len: 17; --off: 69; } 92%, 100% { --len: 14; --off: 74; } }
-@keyframes dn5 { 0%, 30% { --len: 12; --off: 88; } 42%, 80% { --len: 14; --off: 86; } 92%, 100% { --len: 12; --off: 88; } }
+/* Before: 72 14 6 5 3. After: 31 26 22 12 9. */
+@keyframes dn1 { 0%, 30% { --len: 72; --off: 0; } 42%, 80% { --len: 31; --off: 0; } 92%, 100% { --len: 72; --off: 0; } }
+@keyframes dn2 { 0%, 30% { --len: 14; --off: 72; } 42%, 80% { --len: 26; --off: 31; } 92%, 100% { --len: 14; --off: 72; } }
+@keyframes dn3 { 0%, 30% { --len: 6; --off: 86; } 42%, 80% { --len: 22; --off: 57; } 92%, 100% { --len: 6; --off: 86; } }
+@keyframes dn4 { 0%, 30% { --len: 5; --off: 92; } 42%, 80% { --len: 12; --off: 79; } 92%, 100% { --len: 5; --off: 92; } }
+@keyframes dn5 { 0%, 30% { --len: 3; --off: 97; } 42%, 80% { --len: 9; --off: 91; } 92%, 100% { --len: 3; --off: 97; } }
 @keyframes swap-a { 0%, 32% { opacity: 1; } 40%, 82% { opacity: 0; } 90%, 100% { opacity: 1; } }
 @keyframes swap-b { 0%, 32% { opacity: 0; } 40%, 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
 @keyframes val-pop { 0%, 34%, 84%, 100% { transform: none; } 38%, 88% { transform: scale(1.08); } }
 
-@keyframes tilt { from { transform: rotate(-5deg); } to { transform: rotate(4deg) translateY(1px); } }
+@keyframes node { 0%, 60%, 100% { transform: none; } 20% { transform: scale(1.28); } }
 
 /* Frozen by the page's pause button, and while a section is off screen. */
 html[data-motion="paused"] .asset, html[data-motion="paused"] .asset *,

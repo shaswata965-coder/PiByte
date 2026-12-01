@@ -1,10 +1,11 @@
 /* ============================================================================
-   LARCH — the two drawn backgrounds
+   PIBYTE — the two drawn backgrounds
    ----------------------------------------------------------------------------
-   tree   behind the opener. A decision tree that grows like a larch branch:
-          applications stream in along the trunk, split at each node by the
-          rule written beside it, and settle on a leaf — gold where the leaf
-          approves, quiet where it refers or declines. The branches sway.
+   tree   behind the opener. A routing tree that grows like a branch:
+          enterprise questions stream in along the trunk, split at each node
+          by the rule written beside it, and settle on a leaf — gold where
+          the model answers, quiet where it retrieves more or escalates to a
+          person. The branches sway.
    loss   behind the close. A dotted loss surface, breathing slowly. A point
           rolls downhill to the minimum with momentum, the way a model
           trains, rests there, and starts again from somewhere else.
@@ -93,9 +94,9 @@ export function initScenes() {
     watch(new MutationObserver(function () { readColors(); if (!raf) { ctx.clearRect(0, 0, w, h); impl.draw(ctx, w, h, t, colors); } }))
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { readColors(); if (!raf) { ctx.clearRect(0, 0, w, h); impl.draw(ctx, w, h, t, colors); } }, sig);
-    document.addEventListener('larch:motion', function () { if (paused()) stop(); else schedule(); }, sig);
+    document.addEventListener('pibyte:motion', function () { if (paused()) stop(); else schedule(); }, sig);
     /* As the opening hands over, the opener's tree fills from empty. */
-    document.addEventListener('larch:intro-done', function () { if (impl.enter && w && visible && !still.matches) impl.enter(); }, sig);
+    document.addEventListener('pibyte:intro-done', function () { if (impl.enter && w && visible && !still.matches) impl.enter(); }, sig);
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else schedule(); }, sig);
     if (still.addEventListener) still.addEventListener('change', refresh, sig);
     stops.push(stop);
@@ -107,7 +108,7 @@ export function initScenes() {
      ==================================================================== */
   function Tree() {
     var R = rng(7), nodes = [], leaves = [], movers = [], settled = [], W = 0, H = 0, wide = true, spawn = 0;
-    var RULES = ['debt-to-income < 0.36', 'months on book ≥ 18', 'utilisation < 0.62', 'enquiries, 90 days ≤ 2', 'cash-flow cover ≥ 1.4'];
+    var RULES = ['in-domain score ≥ 0.82', 'sources found ≥ 2', 'policy terms matched', 'confidence ≥ 0.85', 'personal data redacted'];
     var DEPTH_U = [0.33, 0.45, 0.56, 0.66, 0.75], LEAF_U = 0.86;
 
     /* Grow the tree once. Deeper nodes stop more often, the way real trees
@@ -122,7 +123,7 @@ export function initScenes() {
       else {
         n.leaf = true;
         n.rate = R();
-        n.kind = n.rate > 0.42 ? 'approve' : n.rate > 0.24 ? 'refer' : 'decline';
+        n.kind = n.rate > 0.42 ? 'answer' : n.rate > 0.24 ? 'retrieve' : 'escalate';
         n.heat = 0;
         leaves.push(n);
       }
@@ -205,7 +206,7 @@ export function initScenes() {
         /* Leaves glow with what has just arrived. */
         leaves.forEach(function (n) {
           var p = pos(n, t);
-          if (n.kind === 'approve' && n.heat > 0.02) {
+          if (n.kind === 'answer' && n.heat > 0.02) {
             var g = ctx.createRadialGradient(p[0] + 14, p[1], 0, p[0] + 14, p[1], 46);
             g.addColorStop(0, c.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.globalAlpha = 0.22 * n.heat; ctx.fillStyle = g;
@@ -215,14 +216,14 @@ export function initScenes() {
         /* Settled applications. */
         settled.forEach(function (s) {
           var p = pos(s.leaf, t), x = wide ? p[0] + s.dx : p[0] + s.dy, y = wide ? p[1] + s.dy : p[1] + s.dx;
-          ctx.globalAlpha = Math.min(1, s.life * 1.6) * (s.leaf.kind === 'approve' ? 0.95 : s.leaf.kind === 'refer' ? 0.55 : 0.32);
-          ctx.fillStyle = s.leaf.kind === 'approve' ? c.glow : c.ink;
+          ctx.globalAlpha = Math.min(1, s.life * 1.6) * (s.leaf.kind === 'answer' ? 0.95 : s.leaf.kind === 'retrieve' ? 0.55 : 0.32);
+          ctx.fillStyle = s.leaf.kind === 'answer' ? c.glow : c.ink;
           ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.283); ctx.fill();
         });
         /* Nodes, with a ring when something passes through. */
         nodes.forEach(function (n) {
           var p = pos(n, t);
-          ctx.globalAlpha = n.leaf ? 0.55 : 0.75; ctx.fillStyle = n.leaf && n.kind === 'approve' ? c.glow : c.ink;
+          ctx.globalAlpha = n.leaf ? 0.55 : 0.75; ctx.fillStyle = n.leaf && n.kind === 'answer' ? c.glow : c.ink;
           ctx.beginPath(); ctx.arc(p[0], p[1], n.leaf ? 2.4 : 3, 0, 6.283); ctx.fill();
           if (n.flash > 0.01 && !n.leaf) {
             ctx.globalAlpha = 0.55 * n.flash; ctx.strokeStyle = c.glow; ctx.lineWidth = 1.2;
@@ -247,8 +248,8 @@ export function initScenes() {
           ctx.textBaseline = 'middle';
           leaves.forEach(function (n) {
             var p = pos(n, t);
-            ctx.fillStyle = n.kind === 'approve' ? c.glow : c.ink2;
-            ctx.globalAlpha = n.kind === 'approve' ? 0.95 : 0.8;
+            ctx.fillStyle = n.kind === 'answer' ? c.glow : c.ink2;
+            ctx.globalAlpha = n.kind === 'answer' ? 0.95 : 0.8;
             ctx.fillText(n.kind, p[0] + 46, p[1]);
           });
         }

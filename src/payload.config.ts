@@ -3,6 +3,7 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
+import { Enquiries } from './cms/collections/Enquiries'
 import { Products } from './cms/collections/Products'
 import { Users } from './cms/collections/Users'
 import { Home } from './cms/globals/Home'
@@ -48,9 +49,9 @@ export default buildConfig({
        admin is behind a sign-in, and Payload's default points at an image
        endpoint this app doesn't serve. */
     meta: {
-      titleSuffix: ' · Larch CMS',
-      description: 'The content editor for the Larch site.',
-      openGraph: { siteName: 'Larch CMS', description: 'The content editor for the Larch site.' },
+      titleSuffix: ' · PiByte CMS',
+      description: 'The content editor for the PiByte site.',
+      openGraph: { siteName: 'PiByte CMS', description: 'The content editor for the PiByte site.' },
       defaultOGImageType: 'off',
       icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
     },
@@ -58,7 +59,7 @@ export default buildConfig({
        editor's email to a third party (and the CSP blocks it anyway). */
     avatar: 'default',
   },
-  collections: [Products, Users],
+  collections: [Products, Enquiries, Users],
   globals: [Home, Site],
   db: mongooseAdapter({
     url: databaseURL,

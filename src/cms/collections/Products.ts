@@ -5,16 +5,17 @@ import { revalidateHome } from '../revalidate'
 import { PICTURES, ROOMS } from '../rooms'
 import { safeHref, safeSlug } from '../validate'
 
-/* One document per product. Each appears in four places on the page: the
-   header's Products menu, the big serif product menu, its own full-bleed
-   section, and the footer. Where its section sits is set on the Home page
-   (Layout tab). */
+/* One document per capability. Each appears in four places on the page:
+   the header's Products menu, the big serif product menu, its own
+   full-bleed section, and the footer. Where its section sits is set on the
+   Home page (Layout tab). */
 export const Products: CollectionConfig = {
   slug: 'products',
+  labels: { singular: 'Capability', plural: 'Capabilities' },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'title', 'room', 'menuOrder'],
-    description: 'The five products. Their pictures are drawn in code; the words, colours and order are yours.',
+    description: 'The five capabilities. Their pictures are drawn in code; the words, colours and order are yours.',
   },
   defaultSort: 'menuOrder',
   access: {
@@ -37,7 +38,7 @@ export const Products: CollectionConfig = {
           type: 'text',
           required: true,
           maxLength: 16,
-          admin: { description: 'One word, set huge in the product menu: "Credit".' },
+          admin: { description: 'One word, set huge in the product menu: "Models".' },
         },
         {
           name: 'slug',
@@ -46,7 +47,7 @@ export const Products: CollectionConfig = {
           unique: true,
           index: true,
           validate: safeSlug,
-          admin: { description: 'The section\'s anchor: /#credit.' },
+          admin: { description: 'The section\'s anchor: /#models.' },
         },
       ],
     },
@@ -55,7 +56,7 @@ export const Products: CollectionConfig = {
       type: 'text',
       required: true,
       maxLength: 40,
-      admin: { description: 'The full name, in the header, the phone menu and the footer: "Credit decisioning".' },
+      admin: { description: 'The full name, in the header, the phone menu and the footer: "Small Language Models".' },
     },
     {
       name: 'navBlurb',

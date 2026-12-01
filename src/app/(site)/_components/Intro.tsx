@@ -1,5 +1,11 @@
-/* The opening, after clyde.us's loader. Its whole timeline is CSS (styles/intro.css). */
+/* The opening, after clyde.us's loader. Its whole timeline is CSS (styles/intro.css):
+   the letters close up, the π draws itself bar first, its four nodes light,
+   gold needles burst outward and the line opens beside it. */
 import { v } from '../_lib/v'
+
+const LETTERS = ['p', 'i', 'b', 'y', 't', 'e']
+/* Where each letter starts before closing up, in em from its resting place. */
+const SPREAD = ['-1.18em', '-.71em', '-.24em', '.24em', '.71em', '1.18em']
 
 export function Intro({ tagline }: { tagline: string }) {
   return (
@@ -8,15 +14,21 @@ export function Intro({ tagline }: { tagline: string }) {
       <div className="intro-lockup">
         <div className="intro-logo">
           <svg className="intro-mark" viewBox="0 0 120 120">
-            <path className="im-line im-trunk" pathLength="1" d="M60 106V14" />
-            <path className="im-line im-b1" pathLength="1" d="M60 37.5 43 52" /><path className="im-line im-b1" pathLength="1" d="M60 37.5 77 52" />
-            <path className="im-line im-b2" pathLength="1" d="M60 57.5 35 77.5" /><path className="im-line im-b2" pathLength="1" d="M60 57.5 85 77.5" />
-            <path className="im-line im-b3" pathLength="1" d="M60 77.5 27.5 102.5" /><path className="im-line im-b3" pathLength="1" d="M60 77.5 92.5 102.5" />
-            <circle className="im-tip" style={v({ '--k': '0' })} cx="43" cy="52" r="4.6" /><circle className="im-tip" style={v({ '--k': '1' })} cx="77" cy="52" r="4.6" />
-            <circle className="im-tip" style={v({ '--k': '2' })} cx="35" cy="77.5" r="4.6" /><circle className="im-tip" style={v({ '--k': '3' })} cx="85" cy="77.5" r="4.6" />
-            <circle className="im-tip" style={v({ '--k': '4' })} cx="27.5" cy="102.5" r="4.6" /><circle className="im-tip" style={v({ '--k': '5' })} cx="92.5" cy="102.5" r="4.6" />
+            <path className="im-line im-trunk" pathLength="1" d="M20 37.5h80" />
+            <path className="im-line im-b1" pathLength="1" d="M47.5 37.5v60" />
+            <path className="im-line im-b2" pathLength="1" d="M75 37.5v45c0 9 4.5 13 13 13" />
+            <circle className="im-tip" style={v({ '--k': '0' })} cx="20" cy="37.5" r="5.2" />
+            <circle className="im-tip" style={v({ '--k': '1' })} cx="100" cy="37.5" r="5.2" />
+            <circle className="im-tip" style={v({ '--k': '2' })} cx="47.5" cy="97.5" r="5.2" />
+            <circle className="im-tip" style={v({ '--k': '3' })} cx="88" cy="95.5" r="5.2" />
           </svg>
-          <span className="intro-word"><span style={v({ '--i': '0', '--sx': '-.95em' })}>l</span><span style={v({ '--i': '1', '--sx': '-.48em' })}>a</span><span style={v({ '--i': '2', '--sx': '0em' })}>r</span><span style={v({ '--i': '3', '--sx': '.48em' })}>c</span><span style={v({ '--i': '4', '--sx': '.95em' })}>h</span></span>
+          <span className="intro-word">
+            {LETTERS.map((l, i) => (
+              <span style={v({ '--i': String(i), '--sx': SPREAD[i] })} key={i}>
+                {l}
+              </span>
+            ))}
+          </span>
           <span className="intro-burst"><i style={v({ '--x': '0.924', '--y': '0.383', '--a': '103.0deg', '--k': '0' })}></i><i style={v({ '--x': '0.383', '--y': '0.924', '--a': '143.3deg', '--k': '1' })}></i><i style={v({ '--x': '-0.383', '--y': '0.924', '--a': '-143.3deg', '--k': '2' })}></i><i style={v({ '--x': '-0.924', '--y': '0.383', '--a': '-103.0deg', '--k': '3' })}></i><i style={v({ '--x': '-0.924', '--y': '-0.383', '--a': '-77.0deg', '--k': '4' })}></i><i style={v({ '--x': '-0.383', '--y': '-0.924', '--a': '-36.7deg', '--k': '5' })}></i><i style={v({ '--x': '0.383', '--y': '-0.924', '--a': '36.7deg', '--k': '6' })}></i><i style={v({ '--x': '0.924', '--y': '-0.383', '--a': '77.0deg', '--k': '7' })}></i></span>
         </div>
         <span className="intro-tag"><span>{tagline}</span></span>

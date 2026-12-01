@@ -18,7 +18,7 @@ export const Home: GlobalConfig = {
         {
           name: 'hero',
           label: 'Opener',
-          description: 'The first screen, over the growing decision tree.',
+          description: 'The first screen, over the growing routing tree.',
           fields: [
             { name: 'eyebrow', type: 'text', required: true, maxLength: 48 },
             {
@@ -41,25 +41,32 @@ export const Home: GlobalConfig = {
               label: 'After a valid email',
               type: 'textarea',
               required: true,
-              admin: { description: 'The form is a demo: nothing is sent, and this message should say so.' },
+              admin: { description: 'The address is saved under Enquiries in this admin.' },
             },
             { name: 'invalidMessage', label: 'After an invalid email', type: 'text', required: true },
+            {
+              name: 'errorMessage',
+              label: 'If it could not be saved',
+              type: 'text',
+              required: true,
+              admin: { description: 'Shown when the server is unreachable, or one visitor sends too many in an hour.' },
+            },
           ],
         },
         {
           label: 'Layout',
-          description: 'Which product sections sit above the "Why Larch" statement and which below it, in order. Drag to reorder.',
+          description: 'Which capability sections sit above the "Why PiByte" statement and which below it, in order. Drag to reorder.',
           fields: [
             {
               name: 'productsBeforeAbout',
-              label: 'Before "Why Larch"',
+              label: 'Before "Why PiByte"',
               type: 'relationship',
               relationTo: 'products',
               hasMany: true,
             },
             {
               name: 'productsAfterAbout',
-              label: 'After "Why Larch"',
+              label: 'After "Why PiByte"',
               type: 'relationship',
               relationTo: 'products',
               hasMany: true,
@@ -68,9 +75,15 @@ export const Home: GlobalConfig = {
         },
         {
           name: 'about',
-          label: 'Why Larch',
+          label: 'Why PiByte',
           fields: [
-            { name: 'heading', type: 'text', required: true, maxLength: 48 },
+            {
+              name: 'heading',
+              type: 'text',
+              required: true,
+              maxLength: 48,
+              admin: { description: 'Set huge, and also the line beside the logo in the opening.' },
+            },
             {
               name: 'thesis',
               type: 'textarea',
@@ -82,8 +95,9 @@ export const Home: GlobalConfig = {
           ],
         },
         {
-          name: 'newsletter',
-          label: 'Newsletter',
+          name: 'research',
+          label: 'Applied research',
+          description: 'The card after the capability sections.',
           fields: [
             { name: 'name', type: 'text', required: true, maxLength: 24 },
             { name: 'description', type: 'textarea', required: true, maxLength: 200 },
@@ -98,6 +112,31 @@ export const Home: GlobalConfig = {
           ],
         },
         {
+          name: 'team',
+          label: 'Team',
+          fields: [
+            { name: 'heading', type: 'text', required: true, maxLength: 64 },
+            { name: 'intro', type: 'textarea', required: true, maxLength: 220 },
+            {
+              name: 'members',
+              type: 'array',
+              minRows: 1,
+              maxRows: 12,
+              admin: { description: 'Shown with their initials, in this order.' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'name', type: 'text', required: true, maxLength: 48 },
+                    { name: 'role', type: 'text', maxLength: 48, admin: { description: 'Optional.' } },
+                  ],
+                },
+                { name: 'focus', label: 'Research areas', type: 'textarea', required: true, maxLength: 160 },
+              ],
+            },
+          ],
+        },
+        {
           name: 'close',
           label: 'Close',
           description: 'The full-height close, over the loss surface.',
@@ -107,7 +146,7 @@ export const Home: GlobalConfig = {
               type: 'text',
               required: true,
               maxLength: 48,
-              admin: { description: 'The fixed part of the headline: "Every decision, explained to your".' },
+              admin: { description: 'The fixed part of the headline: "The right model for your".' },
             },
             {
               name: 'endings',

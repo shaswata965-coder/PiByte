@@ -2,19 +2,19 @@ import type { ComponentType } from 'react'
 
 import type { Picture } from '@/cms/rooms'
 
-import { CreditPicture } from './Credit'
-import { ForecastingPicture } from './Forecasting'
-import { FraudPicture } from './Fraud'
-import { GovernancePicture } from './Governance'
-import { CreditIcon, ForecastingIcon, FraudIcon, GovernanceIcon, RiskIcon } from './icons'
-import { RiskPicture } from './Risk'
+import { AssistantPicture } from './Assistant'
+import { DeploymentPicture } from './Deployment'
+import { EvaluationPicture } from './Evaluation'
+import { AssistantIcon, DeploymentIcon, EvaluationIcon, KnowledgeIcon, LearningIcon } from './icons'
+import { KnowledgePicture } from './Knowledge'
+import { LearningPicture } from './Learning'
 
-/* What the CMS's "picture" choice draws: the looping product screen behind
-   the section and the icon beside the name in the product menu. */
+/* What the CMS's "picture" choice draws: the looping screen behind the
+   section and the icon beside the name in the capability menu. */
 export const PICTURES: Record<Picture, { Picture: ComponentType; Icon: ComponentType }> = {
-  credit: { Picture: CreditPicture, Icon: CreditIcon },
-  governance: { Picture: GovernancePicture, Icon: GovernanceIcon },
-  fraud: { Picture: FraudPicture, Icon: FraudIcon },
-  forecasting: { Picture: ForecastingPicture, Icon: ForecastingIcon },
-  risk: { Picture: RiskPicture, Icon: RiskIcon },
+  assistant: { Picture: AssistantPicture, Icon: AssistantIcon },
+  evaluation: { Picture: EvaluationPicture, Icon: EvaluationIcon },
+  knowledge: { Picture: KnowledgePicture, Icon: KnowledgeIcon },
+  learning: { Picture: LearningPicture, Icon: LearningIcon },
+  deployment: { Picture: DeploymentPicture, Icon: DeploymentIcon },
 }

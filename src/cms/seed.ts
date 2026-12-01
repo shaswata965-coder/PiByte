@@ -2,137 +2,165 @@ import type { Payload } from 'payload'
 
 import type { Product } from '../payload-types'
 
-/* First start: fill an empty database with the page as it stands in
-   Demo-Wealthsimple/index.html, and create the first admin. Each part runs
-   only when its table is empty, so a restart never overwrites an edit. */
+/* First start: fill an empty database with PiByte's page, written from the
+   PiByte pitch deck, and create the first admin. Each part runs only when
+   its collection is empty, so a restart never overwrites an edit.
+
+   Nothing here claims a customer, a result or a figure the deck doesn't.
+   The contact details are placeholders to replace in Site settings. */
 
 const ctx = { skipRevalidate: true }
 
 const PRODUCTS = [
   {
-    name: 'Credit',
-    slug: 'credit',
-    title: 'Credit decisioning',
-    navBlurb: 'Scores and plain reasons for every application',
-    menuDescription: 'Approve more good borrowers, with a plain reason for every decline',
-    headline: 'Approve more good borrowers, with a plain reason behind every decline.',
+    name: 'Models',
+    slug: 'models',
+    title: 'Small Language Models',
+    navBlurb: 'Specialized models built on your own data',
+    menuDescription: 'Small Language Models that know your terms, documents and workflows',
+    headline: 'A small model that knows your documents, your terms and your workflows.',
     ctas: [
-      { label: 'Review my credit model', href: '#contact', style: 'solid' },
-      { label: 'See its model card', href: '#governance', style: 'ghost' },
+      { label: 'Scope a model', href: '#contact', style: 'solid' },
+      { label: 'See how we evaluate', href: '#evaluation', style: 'ghost' },
     ],
-    picture: 'credit',
+    picture: 'assistant',
     room: 'petrol',
     menuOrder: 10,
   },
   {
-    name: 'Fraud',
-    slug: 'fraud',
-    title: 'Fraud and AML',
-    navBlurb: 'Mule rings and account takeover, caught in flight',
-    menuDescription: 'Find mule rings and account takeovers while the money is still there',
-    headline: 'Catch mule rings while the money is still in the account.',
-    ctas: [{ label: 'Review my fraud model', href: '#contact', style: 'solid' }],
-    picture: 'fraud',
-    room: 'oxblood',
+    name: 'Evaluation',
+    slug: 'evaluation',
+    title: 'Evaluation and trust',
+    navBlurb: 'Accuracy, privacy and cost, measured your way',
+    menuDescription: 'Benchmarks built on your data: accuracy, hallucination, privacy, latency and cost',
+    headline: 'Measured against your requirements, not a public leaderboard.',
+    ctas: [{ label: 'Plan an evaluation', href: '#contact', style: 'solid' }],
+    picture: 'evaluation',
+    room: 'olive',
     menuOrder: 20,
   },
   {
-    name: 'Forecasting',
-    slug: 'forecasting',
-    title: 'Liquidity forecasting',
-    navBlurb: 'Sixty days of cash, with the range around it',
-    menuDescription: 'Sixty days of cash and liquidity, with the range around it',
-    headline: 'Know your cash low point a month before it arrives.',
-    ctas: [{ label: 'Review my forecast', href: '#contact', style: 'solid' }],
-    picture: 'forecasting',
-    room: 'dawn',
+    name: 'Knowledge',
+    slug: 'knowledge',
+    title: 'Knowledge and graph intelligence',
+    navBlurb: 'Documents and the relationships between them',
+    menuDescription: 'Models that reason over your documents and how your business connects',
+    headline: 'AI that reasons over how your business connects, not only what its documents say.',
+    ctas: [{ label: 'Talk about your data', href: '#contact', style: 'solid' }],
+    picture: 'knowledge',
+    room: 'oxblood',
     menuOrder: 30,
   },
   {
-    name: 'Risk',
-    slug: 'risk',
-    title: 'Portfolio risk',
-    navBlurb: 'Factor exposure and stress across every book',
-    menuDescription: 'Factor exposure and stress scenarios across every book',
-    headline: 'See which factor drives your risk, and what a hedge would change.',
-    ctas: [{ label: 'Review my risk model', href: '#contact', style: 'solid' }],
-    picture: 'risk',
-    room: 'fog',
+    name: 'Learning',
+    slug: 'learning',
+    title: 'Continual learning',
+    navBlurb: 'Models that keep up as your business changes',
+    menuDescription: 'New products, policies and terms, learned without retraining from scratch',
+    headline: 'New knowledge every week, without retraining from scratch.',
+    ctas: [{ label: 'Keep a model current', href: '#contact', style: 'solid' }],
+    picture: 'learning',
+    room: 'dawn',
     menuOrder: 40,
   },
   {
-    name: 'Governance',
-    slug: 'governance',
-    title: 'Model governance',
-    navBlurb: 'Model cards, validation and the audit trail',
-    menuDescription: 'Model cards, validation and an audit trail your regulator can read',
-    headline: 'Every model ships with a model card your validators can sign.',
-    ctas: [{ label: 'Get a sample model card', href: '#contact', style: 'solid' }],
-    picture: 'governance',
-    room: 'olive',
+    name: 'Deployment',
+    slug: 'deployment',
+    title: 'Private deployment',
+    navBlurb: 'Your private cloud or your own data centre',
+    menuDescription: 'Compressed, quantized models that run in your private cloud or on-premise',
+    headline: 'Your data stays in your cloud. So does the model.',
+    ctas: [{ label: 'Plan a deployment', href: '#contact', style: 'solid' }],
+    picture: 'deployment',
+    room: 'fog',
     menuOrder: 50,
   },
 ] as const
 
-/* The page order of the reference: two products, the statement, three more. */
-const BEFORE_ABOUT = ['credit', 'governance']
-const AFTER_ABOUT = ['fraud', 'forecasting', 'risk']
+/* Two capabilities, the statement, three more. */
+const BEFORE_ABOUT = ['models', 'evaluation']
+const AFTER_ABOUT = ['knowledge', 'learning', 'deployment']
 
 const HOME = {
   hero: {
-    eyebrow: 'The 2026 Model Review',
-    headline: 'Show us one model. We’ll explain every decision it made.',
+    eyebrow: 'Research-grade AI for the enterprise',
+    headline: 'Not the largest model. The right model for your business.',
     emailPlaceholder: 'Work email',
-    buttonLabel: 'Book a review',
+    buttonLabel: 'Talk to us',
     finePrint:
-      'Free for regulated lenders, banks and asset managers in Canada and the US. Four weeks, one model, and your data stays in your own cloud.',
-    thanksMessage:
-      'Thanks. This page is a demo, so nothing was sent. To reach the team, write to hello@larch.example.',
-    invalidMessage: 'Enter a work email, like name@yourbank.com.',
+      'Small Language Models and specialized AI, built around your data and workflows and deployed in your own cloud. From researchers and faculty associated with IIT Delhi.',
+    thanksMessage: 'Thanks. We have your address and will write to you shortly.',
+    invalidMessage: 'Enter a work email, like name@company.com.',
+    errorMessage: 'That didn’t go through. Please try again in a minute.',
   },
   about: {
-    heading: 'Machine learning, accounted for',
+    heading: 'Enterprise-specific intelligence',
     thesis:
-      'Why are we here? Because the models that decide who gets a loan, which payment gets stopped and how much cash a bank keeps on hand were too often black boxes. So we build models that are accurate, watched every day and explained in plain words, until a credit officer, a validator and a regulator can each read every decision. Built for the people who answer for them.',
+      'Why are we here? Because general-purpose AI is not the same as enterprise-ready AI. A large model can know a little about everything and still miss your procedures, your products and your risk policies, while your data leaves your control and every answer costs more than the task needs. So we build models around each enterprise: specialized, efficient, private, and measured against your own requirements. Not the largest model. The right model for your problem.',
     finePrint:
-      'Larch is a fictional company made for this design demo. Every institution, person, quote and figure on this page is invented.',
+      'PiByte is a deep-technology AI company. Our team of researchers and faculty associated with IIT Delhi works across Machine Learning, optimization, graph learning, generative models, privacy-aware AI, continual learning and scientific AI.',
   },
-  newsletter: {
-    name: 'The Residual',
+  research: {
+    name: 'Applied research',
     description:
-      'A fortnightly note on models, money and the people who audit them. Short enough to finish before the risk committee starts.',
-    ctaLabel: 'Read the latest issue',
+      'Some problems can’t be solved with an API call. We work below the application layer: on architectures, training, optimization and evaluation.',
+    ctaLabel: 'Bring us a hard problem',
     ctaHref: '#contact',
-    note: 'Edited by Priya Raman, chief scientist. The portrait is an illustration.',
+    note: 'Research consulting, feasibility studies, proofs of concept, algorithm design and model evaluation.',
+  },
+  team: {
+    heading: 'A research team, built for enterprise problems',
+    intro:
+      'Researchers and faculty associated with IIT Delhi, whose work has appeared at internationally recognized AI and Machine Learning venues.',
+    members: [
+      {
+        name: 'Prof. Sandeep Kumar',
+        role: 'Research and technical leadership',
+        focus:
+          'Machine Learning, optimization, graphical models, signal processing, graph-based and large-scale learning, privacy-aware systems',
+      },
+      {
+        name: 'Anuj Kumar Sirohi',
+        focus:
+          'Trustworthy AI, graph-based Machine Learning, privacy-aware and federated learning, fairness, generative modelling',
+      },
+      {
+        name: 'Gourab Panda',
+        focus: 'Machine Learning, optimization, signal processing, graph learning and scientific AI',
+      },
+      {
+        name: 'Abhishek Gupta',
+        focus: 'Scalable graph-based Machine Learning, efficient representations, optimization, learning from evolving data',
+      },
+      {
+        name: 'Aditya Hemant Shahane',
+        focus: 'Language models, diffusion-based generative systems, graph learning, continual and incremental learning',
+      },
+    ],
   },
   close: {
-    lead: 'Every decision, explained to your',
-    endings: [{ word: 'regulator.' }, { word: 'auditors.' }, { word: 'board.' }, { word: 'customers.' }],
-    sub: 'Trusted by 41 banks, lenders and asset managers in Canada and the US.',
-    ctaLabel: 'Book a model review',
+    lead: 'The right model for your',
+    endings: [{ word: 'data.' }, { word: 'domain.' }, { word: 'workflows.' }, { word: 'infrastructure.' }],
+    sub: 'Small Language Models, applied research and private deployment, from a team associated with IIT Delhi.',
+    ctaLabel: 'Talk to us',
   },
 }
 
-const PAGES = 'https://shaswata965-coder.github.io/Demo-SIte'
-
 const SITE = {
   seo: {
-    title: 'Larch — machine learning, accounted for',
+    title: 'PiByte — enterprise-specific AI',
     description:
-      'Larch builds and runs credit, fraud, forecasting and risk models for banks, lenders and asset managers, and explains every decision they make. A fictional company.',
+      'PiByte builds Small Language Models and specialized AI around each enterprise’s data, workflows and infrastructure. A research team associated with IIT Delhi.',
   },
-  headerCta: 'Book a review',
-  menuCta: 'Book a model review',
-  contact: { email: 'hello@larch.example', phone: '+1 416 555 0142', offices: 'Toronto and New York' },
+  headerCta: 'Talk to us',
+  menuCta: 'Talk to us',
+  /* Placeholders: replace in Site settings before launch. */
+  contact: { email: 'hello@pibyte.example', phone: '+91 00000 00000', location: 'New Delhi, India' },
   footer: {
     legal:
-      'Larch is a fictional company created for a design demo. Every institution, person, quote and figure on this page is invented, and nothing here is an offer of credit or financial advice. The page borrows its structure and motion from a published consumer-finance site; its colours, type, copy and pictures are its own.',
-    copyright: '© 2026 Larch',
+      'The product pictures on this page are illustrations. The names, documents and figures in them are sample data, not results from a customer deployment.',
+    copyright: '© 2026 PiByte',
   },
-  demoLinks: [
-    { label: 'AXON', reference: 'Totem', href: `${PAGES}/Demo-Totem/` },
-    { label: 'AXON Flight', reference: 'craftedbygc', href: `${PAGES}/demo-crafted/` },
-  ],
 }
 
 export async function seed(payload: Payload): Promise<void> {
@@ -141,7 +169,7 @@ export async function seed(payload: Payload): Promise<void> {
   const { totalDocs } = await payload.count({ collection: 'products' })
   if (totalDocs > 0) return
 
-  payload.logger.info('Seeding the Larch content.')
+  payload.logger.info('Seeding the PiByte content.')
   const ids: Record<string, Product['id']> = {}
   for (const p of PRODUCTS) {
     const doc = await payload.create({

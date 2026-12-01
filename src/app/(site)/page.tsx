@@ -2,15 +2,16 @@ import { About } from './_components/About'
 import { Behaviours } from './_components/Behaviours'
 import { Close } from './_components/Close'
 import { Footer } from './_components/Footer'
-import { DemoBanner, Header } from './_components/Header'
+import { Header } from './_components/Header'
 import { Hero } from './_components/Hero'
 import { Intro } from './_components/Intro'
-import { Newsletter } from './_components/Newsletter'
 import { ProductMenu, ProductSection } from './_components/Products'
+import { Research } from './_components/Research'
+import { Team } from './_components/Team'
 import { getContent } from './_lib/content'
 
-/* The home page, in the reference's order: opener, product menu, product
-   heroes either side of the statement, newsletter, close. */
+/* The home page: opener, capability menu, capability heroes either side of
+   the statement, applied research, team, close. */
 export default async function HomePage() {
   const { home, site, before, after, menu } = await getContent()
   return (
@@ -19,7 +20,6 @@ export default async function HomePage() {
       <a className="skip" href="#main">
         Skip to main content
       </a>
-      <DemoBanner links={site.demoLinks ?? []} />
       <Header products={menu} site={site} />
       <main id="main">
         <Hero hero={home.hero} />
@@ -31,10 +31,11 @@ export default async function HomePage() {
         {after.map((p) => (
           <ProductSection product={p} key={p.id} />
         ))}
-        <Newsletter newsletter={home.newsletter} />
+        <Research research={home.research} />
+        <Team team={home.team} />
         <Close close={home.close} contact={site.contact} />
       </main>
-      <Footer products={menu} site={site} newsletterName={home.newsletter.name} />
+      <Footer products={menu} site={site} />
       <Behaviours />
     </>
   )

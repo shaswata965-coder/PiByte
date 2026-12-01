@@ -36,9 +36,11 @@ export function Close({ close, contact }: { close: Home['close']; contact: Site[
         </div>
         <div className="contact" data-at-fade="">
           <ContactEmail email={contact.email} />
-          <p>
-            <span className="contact-k">Phone</span> <span className="contact-v">{contact.phone}</span>
-          </p>
+          {contact.phone ? (
+            <p>
+              <span className="contact-k">Phone</span> <span className="contact-v">{contact.phone}</span>
+            </p>
+          ) : null}
         </div>
       </div>
       <MotionButton />

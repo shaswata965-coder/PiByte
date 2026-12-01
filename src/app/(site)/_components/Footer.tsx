@@ -1,19 +1,21 @@
 import type { Product, Site } from '@/payload-types'
 
+import { SECTIONS } from './Header'
 import { Mark } from './Mark'
 
-export function Footer({ products, site, newsletterName }: { products: Product[]; site: Site; newsletterName: string }) {
+export function Footer({ products, site }: { products: Product[]; site: Site }) {
+  const { email, phone, location } = site.contact
   return (
     <footer className="foot rm-lichen">
       <div className="wrap">
         <div className="foot-top">
-          <a className="brand" href="#top" aria-label="Larch, back to top">
+          <a className="brand" href="#top" aria-label="PiByte, back to top">
             <Mark />
-            <span className="wordmark">larch</span>
+            <span className="wordmark">pibyte</span>
           </a>
           <nav className="foot-cols" aria-label="Footer">
             <div>
-              <h3>Products</h3>
+              <h3>Capabilities</h3>
               <ul role="list">
                 {products.map((p) => (
                   <li key={p.id}>
@@ -25,23 +27,21 @@ export function Footer({ products, site, newsletterName }: { products: Product[]
             <div>
               <h3>Company</h3>
               <ul role="list">
-                <li>
-                  <a href="#about">Why Larch</a>
-                </li>
-                <li>
-                  <a href="#research">{newsletterName}</a>
-                </li>
-                <li>
-                  <a href="#contact">Contact</a>
-                </li>
+                {SECTIONS.map((s) => (
+                  <li key={s.href}>
+                    <a href={s.href}>{s.label}</a>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
               <h3>Reach us</h3>
               <ul role="list">
-                <li>{site.contact.email}</li>
-                <li>{site.contact.phone}</li>
-                <li>{site.contact.offices}</li>
+                <li>
+                  <a href={`mailto:${email}`}>{email}</a>
+                </li>
+                {phone ? <li>{phone}</li> : null}
+                <li>{location}</li>
               </ul>
             </div>
           </nav>

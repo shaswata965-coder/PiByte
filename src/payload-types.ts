@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     products: Product;
+    enquiries: Enquiry;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -77,6 +78,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     products: ProductsSelect<false> | ProductsSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -124,7 +126,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * The five products. Their pictures are drawn in code; the words, colours and order are yours.
+ * The five capabilities. Their pictures are drawn in code; the words, colours and order are yours.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
@@ -132,15 +134,15 @@ export interface UserAuthOperations {
 export interface Product {
   id: string;
   /**
-   * One word, set huge in the product menu: "Credit".
+   * One word, set huge in the product menu: "Models".
    */
   name: string;
   /**
-   * The section's anchor: /#credit.
+   * The section's anchor: /#models.
    */
   slug: string;
   /**
-   * The full name, in the header, the phone menu and the footer: "Credit decisioning".
+   * The full name, in the header, the phone menu and the footer: "Small Language Models".
    */
   title: string;
   navBlurb: string;
@@ -163,7 +165,7 @@ export interface Product {
   /**
    * The looping picture behind the section.
    */
-  picture: 'credit' | 'governance' | 'fraud' | 'forecasting' | 'risk';
+  picture: 'assistant' | 'evaluation' | 'knowledge' | 'learning' | 'deployment';
   /**
    * The section's colours, in light and dark.
    */
@@ -172,6 +174,21 @@ export interface Product {
    * Order in the menus and the footer, lowest first.
    */
   menuOrder: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Work emails left in the form on the home page, newest first.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: string;
+  email: string;
+  status: 'new' | 'contacted' | 'closed';
+  notes?: string | null;
+  ipHash?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -230,6 +247,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'products';
         value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: string | Enquiry;
       } | null)
     | ({
         relationTo: 'users';
@@ -299,6 +320,18 @@ export interface ProductsSelect<T extends boolean = true> {
   picture?: T;
   room?: T;
   menuOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  email?: T;
+  status?: T;
+  notes?: T;
+  ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -383,14 +416,21 @@ export interface Home {
     buttonLabel: string;
     finePrint: string;
     /**
-     * The form is a demo: nothing is sent, and this message should say so.
+     * The address is saved under Enquiries in this admin.
      */
     thanksMessage: string;
     invalidMessage: string;
+    /**
+     * Shown when the server is unreachable, or one visitor sends too many in an hour.
+     */
+    errorMessage: string;
   };
   productsBeforeAbout?: (string | Product)[] | null;
   productsAfterAbout?: (string | Product)[] | null;
   about: {
+    /**
+     * Set huge, and also the line beside the logo in the opening.
+     */
     heading: string;
     /**
      * Lights up word by word as a visitor reads down it.
@@ -398,16 +438,34 @@ export interface Home {
     thesis: string;
     finePrint: string;
   };
-  newsletter: {
+  research: {
     name: string;
     description: string;
     ctaLabel: string;
     ctaHref: string;
     note: string;
   };
+  team: {
+    heading: string;
+    intro: string;
+    /**
+     * Shown with their initials, in this order.
+     */
+    members?:
+      | {
+          name: string;
+          /**
+           * Optional.
+           */
+          role?: string | null;
+          focus: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   close: {
     /**
-     * The fixed part of the headline: "Every decision, explained to your".
+     * The fixed part of the headline: "The right model for your".
      */
     lead: string;
     /**
@@ -437,29 +495,21 @@ export interface Site {
   };
   headerCta: string;
   menuCta: string;
+  /**
+   * Shown in the close and the footer.
+   */
   contact: {
     email: string;
-    phone: string;
-    offices: string;
+    /**
+     * Optional; hidden when empty.
+     */
+    phone?: string | null;
+    location: string;
   };
   footer: {
     legal: string;
     copyright: string;
   };
-  /**
-   * The dark strip pinned above the header. Leave empty to hide it.
-   */
-  demoLinks?:
-    | {
-        label: string;
-        /**
-         * Shown after a dot on wide screens.
-         */
-        reference?: string | null;
-        href: string;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -478,6 +528,7 @@ export interface HomeSelect<T extends boolean = true> {
         finePrint?: T;
         thanksMessage?: T;
         invalidMessage?: T;
+        errorMessage?: T;
       };
   productsBeforeAbout?: T;
   productsAfterAbout?: T;
@@ -488,7 +539,7 @@ export interface HomeSelect<T extends boolean = true> {
         thesis?: T;
         finePrint?: T;
       };
-  newsletter?:
+  research?:
     | T
     | {
         name?: T;
@@ -496,6 +547,20 @@ export interface HomeSelect<T extends boolean = true> {
         ctaLabel?: T;
         ctaHref?: T;
         note?: T;
+      };
+  team?:
+    | T
+    | {
+        heading?: T;
+        intro?: T;
+        members?:
+          | T
+          | {
+              name?: T;
+              role?: T;
+              focus?: T;
+              id?: T;
+            };
       };
   close?:
     | T
@@ -532,21 +597,13 @@ export interface SiteSelect<T extends boolean = true> {
     | {
         email?: T;
         phone?: T;
-        offices?: T;
+        location?: T;
       };
   footer?:
     | T
     | {
         legal?: T;
         copyright?: T;
-      };
-  demoLinks?:
-    | T
-    | {
-        label?: T;
-        reference?: T;
-        href?: T;
-        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
