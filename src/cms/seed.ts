@@ -3,8 +3,8 @@ import type { Payload } from 'payload'
 import type { Product } from '../payload-types'
 
 /* First start: fill an empty database with PiByte's page, written from the
-   PiByte pitch deck, and create the first admin. Each part runs only when
-   its collection is empty, so a restart never overwrites an edit.
+   PiByte pitch deck, and create the first admin. Each part runs only until
+   it has been done once, so a restart never overwrites an edit.
 
    Nothing here claims a customer, a result or a figure the deck doesn't.
    The contact details are placeholders to replace in Site settings. */
@@ -163,47 +163,124 @@ const SITE = {
   },
 }
 
+/* Runs on every start (Payload's onInit), so it reads first and writes only
+   when the database is new or a first run stopped part-way. */
 export async function seed(payload: Payload): Promise<void> {
-  await seedAdmin(payload)
+  const needsAdmin = (await payload.count({ collection: 'users' })).totalDocs === 0
+  const home = await payload.findGlobal({ slug: 'home', depth: 0 })
+  const needsContent = !home?.hero?.headline
+  if (!needsAdmin && !needsContent) return
 
-  const { totalDocs } = await payload.count({ collection: 'products' })
-  if (totalDocs > 0) return
+  await settleIndexes(payload)
+  if (needsAdmin) await seedAdmin(payload)
+  if (needsContent) await seedContent(payload)
+}
 
+/* MongoDB builds each collection and its indexes in the background as
+   Payload connects. On an empty database the first writes below would have
+   to create collections inside a transaction while those builds hold locks,
+   and MongoDB gives a transaction only 5 ms to get a lock (LockTimeout,
+   code 24). So wait for the builds first: Mongoose's Model.init() returns
+   the one already under way. Adapters without Mongoose models skip this. */
+async function settleIndexes(payload: Payload) {
+  type Model = { init?: () => Promise<unknown> }
+  const db = payload.db as unknown as {
+    collections?: Record<string, Model>
+    versions?: Record<string, Model>
+    globals?: Model
+  }
+  const models = [...Object.values(db.collections ?? {}), ...Object.values(db.versions ?? {}), db.globals]
+  await Promise.all(
+    models.map(async (m) => {
+      if (typeof m?.init === 'function') await m.init()
+    }),
+  )
+}
+
+/* MongoDB marks lock timeouts and write conflicts in a transaction as
+   transient: the whole transaction may simply be tried again. */
+function transient(e: unknown): boolean {
+  const err = e as { code?: number; errorLabels?: string[]; hasErrorLabel?: (l: string) => boolean; cause?: unknown }
+  if (!err || typeof err !== 'object') return false
+  if (err.code === 24 || err.code === 112 || err.code === 251) return true
+  if (err.hasErrorLabel?.('TransientTransactionError') || err.errorLabels?.includes('TransientTransactionError')) return true
+  return err.cause ? transient(err.cause) : false
+}
+
+async function retry<T>(write: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await write()
+    } catch (e) {
+      if (attempt >= 6 || !transient(e)) throw e
+      await new Promise((r) => setTimeout(r, 150 * 2 ** attempt))
+    }
+  }
+}
+
+/* A second process seeding at the same moment (two cold starts) hits the
+   unique slug or email first; the other's document is then used. */
+function duplicate(e: unknown): boolean {
+  const err = e as { code?: number; cause?: unknown; message?: string }
+  if (!err || typeof err !== 'object') return false
+  if (err.code === 11000 || /duplicate key|unique/i.test(err.message ?? '')) return true
+  return err.cause ? duplicate(err.cause) : false
+}
+
+/* Each capability is created only if its slug is missing, and the home page
+   is written last, so a first run that stopped part-way is finished on the
+   next start, and a finished one is never touched again. */
+async function seedContent(payload: Payload) {
   payload.logger.info('Seeding the PiByte content.')
   const ids: Record<string, Product['id']> = {}
+  const bySlug = async (slug: string) =>
+    (await payload.find({ collection: 'products', where: { slug: { equals: slug } }, limit: 1, depth: 0, pagination: false }))
+      .docs[0]
   for (const p of PRODUCTS) {
-    const doc = await payload.create({
-      collection: 'products',
-      data: { ...p, ctas: p.ctas.map((c) => ({ ...c })) },
-      context: ctx,
-    })
+    let doc = await bySlug(p.slug)
+    if (!doc) {
+      try {
+        doc = await retry(() =>
+          payload.create({ collection: 'products', data: { ...p, ctas: p.ctas.map((c) => ({ ...c })) }, context: ctx }),
+        )
+      } catch (e) {
+        if (!duplicate(e)) throw e
+        doc = await bySlug(p.slug)
+        if (!doc) throw e
+      }
+    }
     ids[p.slug] = doc.id
   }
-  await payload.updateGlobal({
-    slug: 'home',
-    data: {
-      ...HOME,
-      productsBeforeAbout: BEFORE_ABOUT.map((s) => ids[s]),
-      productsAfterAbout: AFTER_ABOUT.map((s) => ids[s]),
-    },
-    context: ctx,
-  })
-  await payload.updateGlobal({ slug: 'site', data: SITE, context: ctx })
+  await retry(() => payload.updateGlobal({ slug: 'site', data: SITE, context: ctx }))
+  await retry(() =>
+    payload.updateGlobal({
+      slug: 'home',
+      data: {
+        ...HOME,
+        productsBeforeAbout: BEFORE_ABOUT.map((s) => ids[s]),
+        productsAfterAbout: AFTER_ABOUT.map((s) => ids[s]),
+      },
+      context: ctx,
+    }),
+  )
 }
 
 async function seedAdmin(payload: Payload) {
-  const { totalDocs } = await payload.count({ collection: 'users' })
-  if (totalDocs > 0) return
-
   const email = process.env.ADMIN_EMAIL
   const password = process.env.ADMIN_PASSWORD
   if (email && password) {
-    await payload.create({
-      collection: 'users',
-      data: { email, password, name: 'Admin', role: 'admin' },
-      context: ctx,
-    })
-    payload.logger.info(`Created the first admin, ${email}.`)
+    try {
+      await retry(() =>
+        payload.create({
+          collection: 'users',
+          data: { email, password, name: 'Admin', role: 'admin' },
+          context: ctx,
+        }),
+      )
+      payload.logger.info(`Created the first admin, ${email}.`)
+    } catch (e) {
+      if (!duplicate(e)) throw e
+    }
     return
   }
   /* With no account, /admin offers "create first user" to whoever arrives
