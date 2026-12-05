@@ -25,9 +25,9 @@ export function initScenes() {
      (React unmounts and remounts effects in development). */
   var ac = new AbortController(), sig = { signal: ac.signal }, observers = [], stops = [];
   function watch(o) { observers.push(o); return o; }
-  /* The canvas text uses the page's sans: next/font gives it a generated
-     family name, so read it from the token rather than naming Jost. */
-  var SANS = getComputedStyle(root).getPropertyValue('--f-sans').trim() || 'Jost, Futura, system-ui, sans-serif';
+  /* The canvas labels use the page's mono: next/font gives it a generated
+     family name, so read it from the token rather than naming it. */
+  var MONO = getComputedStyle(root).getPropertyValue('--f-mono').trim() || 'ui-monospace, Menlo, Consolas, monospace';
   var still = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function paused() { return root.getAttribute('data-motion') === 'paused'; }
 
@@ -108,7 +108,7 @@ export function initScenes() {
      ==================================================================== */
   function Tree() {
     var R = rng(7), nodes = [], leaves = [], movers = [], settled = [], W = 0, H = 0, wide = true, spawn = 0;
-    var RULES = ['in-domain score ≥ 0.82', 'sources found ≥ 2', 'policy terms matched', 'confidence ≥ 0.85', 'personal data redacted'];
+    var RULES = ['in-domain score ≥ 0.82', 'sources found ≥ 2', 'domain terms matched', 'confidence ≥ 0.85', 'personal data redacted'];
     var DEPTH_U = [0.33, 0.45, 0.56, 0.66, 0.75], LEAF_U = 0.86;
 
     /* Grow the tree once. Deeper nodes stop more often, the way real trees
@@ -241,7 +241,7 @@ export function initScenes() {
         });
         /* The rules at the first splits, and each leaf's verdict. */
         if (labels) {
-          ctx.font = '500 12px ' + SANS;
+          ctx.font = '500 11px ' + MONO;
           ctx.fillStyle = c.ink2; ctx.globalAlpha = 1;
           ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
           nodes.forEach(function (n) { if (n.rule) { var p = pos(n, t); ctx.fillText(n.rule, p[0] + 8, p[1] - 7); } });
@@ -343,7 +343,7 @@ export function initScenes() {
         /* The training readout, beside the point on a wide screen. */
         if (w >= 760) {
           ctx.globalAlpha = 0.9; ctx.fillStyle = c.ink2;
-          ctx.font = '500 12px ' + SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.font = '500 11px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           var loss = (f(ball.x, ball.z, t) + 0.62).toFixed(3);
           ctx.fillText((rest > 0 ? 'converged' : 'step ' + Math.round(steps)) + '  ·  loss ' + loss, bp[0] + 16, bp[1] - 14);
         }

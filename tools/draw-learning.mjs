@@ -69,9 +69,9 @@ EVENTS.forEach((e, k) =>
   out.push(`<line className="f-today" x1="${r1(x(e))}" x2="${r1(x(e))}" y1="22" y2="264" /><text className="f-ax f-today-t" x="${r1(x(e))}" y="18" textAnchor="middle">v1.${k + 1}</text>`),
 )
 out.push(`<path className="f-old" d="${line(unchanged)}" />`)
-out.push(`<text className="f-ax f-old-t" x="384" y="${r1(y(unchanged[DAYS]) + 20)}" textAnchor="end">Left unchanged</text>`)
+out.push(`<text className="f-ax f-old-t" x="384" y="${r1(y(unchanged[DAYS]) + 20)}" textAnchor="end">Frozen at v1.0</text>`)
 out.push(`<g className="f-fc"><path className="f-band" d="${band}" /><path className="f-p50" pathLength="100" d="${line(kept)}" /></g>`)
-out.push(`<text className="f-ax f-p50-t" x="384" y="${r1(y(kept[DAYS] + spread[DAYS]) - 8)}" textAnchor="end">Kept current</text>`)
+out.push(`<text className="f-ax f-p50-t" x="384" y="${r1(y(kept[DAYS] + spread[DAYS]) - 8)}" textAnchor="end">Continual updates</text>`)
 out.push(`<circle className="f-ring" cx="${r1(x(PIN))}" cy="${r1(y(kept[PIN]))}" r="6" /><circle className="f-low" cx="${r1(x(PIN))}" cy="${r1(y(kept[PIN]))}" r="6" />`)
 
 console.log(out.join(''))

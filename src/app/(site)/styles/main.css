@@ -7,7 +7,8 @@
    copy comes first and the picture follows it.
 
    Type: Newsreader, a text-cut serif, for the big statements and eyebrows;
-   Jost, a geometric sans, for headlines, reading and UI. Sizes follow one
+   Jost, a geometric sans, for headlines, reading and UI; JetBrains Mono for
+   the consoles' code, logs and figures, and the small technical labels. Sizes follow one
    fluid scale (min at a phone, max at 1440px).
 
    Motion: one ease for everything — fast out of the gate, a long settle.
@@ -21,6 +22,7 @@
      publishes their generated family names as --font-jost and --font-newsreader. */
   --f-sans: var(--font-jost, 'Jost'), 'Futura', 'Century Gothic', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --f-serif: var(--font-newsreader, 'Newsreader'), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --f-mono: var(--font-mono, 'JetBrains Mono'), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --e1: cubic-bezier(0.241, 0.969, 0.635, 0.997);
   --e-flip: cubic-bezier(.16, 1, .3, 1);
@@ -341,6 +343,7 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 .ic-goldfill { fill: var(--gold); }
 .ic-onfill { stroke: var(--ui); stroke-width: 3.5; }
 .ic-hole { fill: var(--ui); stroke: var(--ui-ink); stroke-width: 3; }
+.ic-gate { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 4 4; stroke-linecap: round; }
 
 @media (max-width: 1024px) {
   .menu { padding-block: 3rem; }
@@ -367,8 +370,9 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 .about-inner { display: flex; flex-direction: column; align-items: flex-start; }
 .about-icon { height: clamp(96px, 15vw, 180px); aspect-ratio: 1; margin-bottom: 1.5rem; transition: opacity 1s var(--e1); }
 .about-icon svg { width: 100%; height: 100%; }
-.ab-coin { fill: var(--bg); stroke: var(--ink); stroke-width: 2.4; }
-.ab-coin-side { fill: color-mix(in srgb, var(--glow) 22%, var(--bg)); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.ab-top { fill: var(--bg); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.ab-side { fill: color-mix(in srgb, var(--glow) 22%, var(--bg)); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.ab-grid { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .4; }
 .ab-tree { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .ab-leaf { fill: var(--glow); }
 .about h2 { margin-bottom: 1.5rem; }
@@ -542,7 +546,7 @@ html[data-motion="paused"] .motion-btn .i-play { display: block; }
 [data-fade-ready] .mark { transform-origin: 50% 92%; transition: transform .9s cubic-bezier(.34, 1.45, .64, 1) .12s, opacity .5s var(--e1) .12s; }
 [data-fade-ready]:not(.is-in) .mark { transform: scale(.2, 0); opacity: 0; }
 
-/* The about icon builds: three layers of data drop onto the stack, the π
+/* The about icon builds: three layers of a model drop onto the stack, the π
    grows out of the top, its four nodes light. */
 [data-fade-ready].about-icon .ab-c { transition: transform .8s cubic-bezier(.34, 1.4, .64, 1), opacity .4s var(--e1); }
 [data-fade-ready].about-icon .ab-c1 { transition-delay: .1s; }

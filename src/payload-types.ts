@@ -154,6 +154,20 @@ export interface Product {
    * The section headline. It rises in word by word.
    */
   headline: string;
+  /**
+   * Optional. A short paragraph under the headline.
+   */
+  body?: string | null;
+  /**
+   * Optional. Up to three short lines under the paragraph: a label and what it is.
+   */
+  specs?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
   ctas?:
     | {
         label: string;
@@ -309,6 +323,14 @@ export interface ProductsSelect<T extends boolean = true> {
   navBlurb?: T;
   menuDescription?: T;
   headline?: T;
+  body?: T;
+  specs?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
   ctas?:
     | T
     | {
@@ -425,6 +447,18 @@ export interface Home {
      */
     errorMessage: string;
   };
+  proof: {
+    label: string;
+    /**
+     * Set as wordmarks that drift slowly across the strip.
+     */
+    names?:
+      | {
+          name: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   productsBeforeAbout?: (string | Product)[] | null;
   productsAfterAbout?: (string | Product)[] | null;
   about: {
@@ -437,6 +471,121 @@ export interface Home {
      */
     thesis: string;
     finePrint: string;
+    /**
+     * A row of figures under the statement. Each counts up as it comes into view.
+     */
+    stats?:
+      | {
+          /**
+           * For example "−90%", "3B", "<200 ms".
+           */
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  approach: {
+    eyebrow: string;
+    /**
+     * Rises in word by word.
+     */
+    heading: string;
+    intro: string;
+    /**
+     * The lifecycle, in order. A light travels round them and each lights as it passes.
+     */
+    steps?:
+      | {
+          name: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    toolkitHeading: string;
+    /**
+     * Techniques, set as small tags.
+     */
+    toolkit?:
+      | {
+          name: string;
+          id?: string | null;
+        }[]
+      | null;
+    engagementsHeading: string;
+    engagements?:
+      | {
+          name: string;
+          /**
+           * "6–8 weeks".
+           */
+          duration: string;
+          text: string;
+          /**
+           * What the client receives, separated by " · ".
+           */
+          deliverables: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  industries: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    items?:
+      | {
+          /**
+           * On the tab.
+           */
+          tab: string;
+          name: string;
+          summary: string;
+          useCases?:
+            | {
+                text: string;
+                id?: string | null;
+              }[]
+            | null;
+          /**
+           * Optional: one figure beside the use cases.
+           */
+          metrics?:
+            | {
+                value: string;
+                label: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  work: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    cases?:
+      | {
+          client: string;
+          industry: string;
+          title: string;
+          summary: string;
+          metrics?:
+            | {
+                value: string;
+                label: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    quote: {
+      text: string;
+      name: string;
+      role: string;
+    };
   };
   research: {
     name: string;
@@ -444,6 +593,37 @@ export interface Home {
     ctaLabel: string;
     ctaHref: string;
     note: string;
+  };
+  insights: {
+    areasHeading: string;
+    areas?:
+      | {
+          name: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    notesHeading: string;
+    notes?:
+      | {
+          title: string;
+          tag: string;
+          /**
+           * "Nov 2026".
+           */
+          date: string;
+          /**
+           * "8 min".
+           */
+          readTime: string;
+          summary: string;
+          /**
+           * Optional. Without one the note is shown but not linked.
+           */
+          href?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   team: {
     heading: string;
@@ -480,6 +660,7 @@ export interface Home {
     sub: string;
     ctaLabel: string;
   };
+  contentVersion?: number | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -530,6 +711,17 @@ export interface HomeSelect<T extends boolean = true> {
         invalidMessage?: T;
         errorMessage?: T;
       };
+  proof?:
+    | T
+    | {
+        label?: T;
+        names?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+      };
   productsBeforeAbout?: T;
   productsAfterAbout?: T;
   about?:
@@ -538,6 +730,102 @@ export interface HomeSelect<T extends boolean = true> {
         heading?: T;
         thesis?: T;
         finePrint?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+      };
+  approach?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        steps?:
+          | T
+          | {
+              name?: T;
+              text?: T;
+              id?: T;
+            };
+        toolkitHeading?: T;
+        toolkit?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+        engagementsHeading?: T;
+        engagements?:
+          | T
+          | {
+              name?: T;
+              duration?: T;
+              text?: T;
+              deliverables?: T;
+              id?: T;
+            };
+      };
+  industries?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        items?:
+          | T
+          | {
+              tab?: T;
+              name?: T;
+              summary?: T;
+              useCases?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              metrics?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  work?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        cases?:
+          | T
+          | {
+              client?: T;
+              industry?: T;
+              title?: T;
+              summary?: T;
+              metrics?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        quote?:
+          | T
+          | {
+              text?: T;
+              name?: T;
+              role?: T;
+            };
       };
   research?:
     | T
@@ -547,6 +835,30 @@ export interface HomeSelect<T extends boolean = true> {
         ctaLabel?: T;
         ctaHref?: T;
         note?: T;
+      };
+  insights?:
+    | T
+    | {
+        areasHeading?: T;
+        areas?:
+          | T
+          | {
+              name?: T;
+              text?: T;
+              id?: T;
+            };
+        notesHeading?: T;
+        notes?:
+          | T
+          | {
+              title?: T;
+              tag?: T;
+              date?: T;
+              readTime?: T;
+              summary?: T;
+              href?: T;
+              id?: T;
+            };
       };
   team?:
     | T
@@ -575,6 +887,7 @@ export interface HomeSelect<T extends boolean = true> {
         sub?: T;
         ctaLabel?: T;
       };
+  contentVersion?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

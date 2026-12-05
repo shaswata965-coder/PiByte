@@ -1,127 +1,144 @@
 import { v } from '../_lib/v'
 
-/* A live knowledge monitor whose feed never stops: contracts, logs, specs
-   and emails read as they arrive, their entities linked into one graph, a
-   few flagged for review or for conflicting with what is already known.
-   Beside it an open conflict: seven records around one part, two of them
-   disagreeing about its torque spec. Sample data. The feed is rendered
-   twice so its scroll loops seamlessly (styles/assets.css). */
+/* A question asked of the knowledge graph: it is typed into the console,
+   turned into a graph query, and answered with the suppliers it reached.
+   Beside it the graph itself, where the path lights hop by hop: the recall,
+   the parts it affects, the suppliers who ship them. Sample data. A 10 s
+   loop (styles/assets.css). */
 
-type Row = { time: string; what: string; entities: string; conf: number; status: 'Linked' | 'Conflict' | 'Review' }
+const QUESTION = 'Which suppliers ship parts hit by recall RC-118?'
 
-const FEED: Row[] = [
-  { time: '10:42:07', what: 'Supplier contract · Acme Forge', entities: '14', conf: 0.97, status: 'Linked' },
-  { time: '10:42:09', what: 'Maintenance log · Pump P-104', entities: '6', conf: 0.95, status: 'Linked' },
-  { time: '10:42:11', what: 'Spec sheet · Part 7731 rev C', entities: '9', conf: 0.91, status: 'Conflict' },
-  { time: '10:42:12', what: 'Email · Line 3 shift lead', entities: '4', conf: 0.62, status: 'Review' },
-  { time: '10:42:15', what: 'SOP · Valve inspection', entities: '11', conf: 0.98, status: 'Linked' },
-  { time: '10:42:16', what: 'Invoice · Northline Freight', entities: '7', conf: 0.99, status: 'Linked' },
-  { time: '10:42:18', what: 'Field report · Site 12', entities: '8', conf: 0.88, status: 'Conflict' },
-  { time: '10:42:21', what: 'Purchase order · PO-5582', entities: '5', conf: 0.96, status: 'Linked' },
-  { time: '10:42:23', what: 'Drawing notes · Bracket B-2', entities: '3', conf: 0.93, status: 'Linked' },
-  { time: '10:42:24', what: 'Recall notice · Seal kit', entities: '6', conf: 0.9, status: 'Conflict' },
-  { time: '10:42:27', what: 'Audit checklist · Q3', entities: '12', conf: 0.97, status: 'Linked' },
-  { time: '10:42:29', what: 'Email · Procurement', entities: '2', conf: 0.58, status: 'Review' },
+const RESULTS = [
+  ['Acme Forge', '2', '2', '0.97'],
+  ['Ravel Seals', '2', '3', '0.93'],
+  ['Northline Castings', '1', '1', '0.91'],
 ]
 
-const ROW_CLASS = { Linked: 'row', Conflict: 'row hot', Review: 'row warm' } as const
-const TAG_CLASS = { Linked: 'tag tag-good', Conflict: 'tag tag-bad', Review: 'tag tag-warn' } as const
-
-function FeedSet({ hidden }: { hidden?: boolean }) {
-  return (
-    <div className="feed-set" aria-hidden={hidden || undefined}>
-      {FEED.map((r) => (
-        <div className={ROW_CLASS[r.status]} key={r.time}>
-          <span className="c-time">{r.time}</span>
-          <span>{r.what}</span>
-          <span className="c-amt">{r.entities}</span>
-          <span className="c-risk">
-            <i style={v({ '--r': r.conf })}></i>
-            {r.conf.toFixed(2)}
-          </span>
-          <span className="c-st">
-            <b className={TAG_CLASS[r.status]}>{r.status}</b>
-          </span>
-        </div>
-      ))}
-    </div>
-  )
-}
+/* The graph, 240 × 180. */
+const RECALL = [30, 34] as const
+const PARTS = [
+  [92, 40, 'P-7731'],
+  [80, 104, 'P-2210'],
+  [134, 84, 'P-5582'],
+] as const
+const SUPPLIERS = [
+  [204, 30, 'Acme Forge'],
+  [212, 112, 'Northline'],
+  [158, 152, 'Ravel Seals'],
+] as const
+/* The rest of the neighbourhood, never on the path. */
+const OTHERS = [
+  [38, 152],
+  [132, 14],
+  [228, 166],
+  [20, 96],
+  [176, 64],
+] as const
+const DIM = ['M38 152L80 104', 'M132 14L92 40', 'M228 166L158 152', 'M20 96L80 104', 'M20 96L30 34', 'M176 64L204 30', 'M176 64L134 84']
+/* recall → part, then supplier → part, in the order they light. */
+const HOPS = [
+  'M30 34L92 40',
+  'M30 34L80 104',
+  'M30 34L134 84',
+  'M204 30L92 40',
+  'M204 30L134 84',
+  'M158 152L134 84',
+  'M158 152L80 104',
+  'M212 112L80 104',
+]
 
 export function KnowledgePicture() {
   return (
     <div
       className="asset a-graph"
       role="img"
-      aria-label="A PiByte knowledge monitor, with sample data. A live feed of supplier contracts, maintenance logs, spec sheets, emails and invoices scrolls by, each with the number of entities found and a confidence; most are linked into the knowledge graph, a few are flagged for review or for conflicting with what is already known. Beside it an open conflict: seven records linked around part 7731, from a spec sheet to a field report, two of which disagree about its torque spec. Traced in 0.4 seconds."
+      aria-label={`A knowledge-graph console, with sample data. The question "${QUESTION}" is typed in and turned into a graph query matching the recall, the parts it affects and the suppliers who ship them. Three suppliers come back: Acme Forge, 2 parts at 2 sites, score 0.97; Ravel Seals, 2 parts at 3 sites, 0.93; Northline Castings, 1 part at 1 site, 0.91. 1,284 nodes visited in 38 milliseconds. Beside it the graph lights the path: recall RC-118 to parts P-7731, P-2210 and P-5582, and from them to the three suppliers. Two hops, 14 source documents, confidence 0.94.`}
     >
-      <div className="win">
+      <div className="win kq-win">
         <div className="win-bar">
           <i></i>
           <i></i>
           <i></i>
-          <span>Knowledge monitor</span>
-          <span className="win-live">Live</span>
+          <span>knowledge-graph · query</span>
+          <span className="kq-size">412k nodes · 1.9M edges</span>
         </div>
-        <div className="feed-head">
-          <span className="c-time">Time</span>
-          <span>Document</span>
-          <span className="c-amt">Entities</span>
-          <span className="c-risk">Conf.</span>
-          <span className="c-st">Status</span>
+        <div className="kq-input">
+          <span className="kq-prompt">›</span>
+          <span className="kq-type" style={v({ '--n': QUESTION.length })}>
+            {QUESTION}
+          </span>
+          <i className="kq-caret"></i>
         </div>
-        <div className="feed">
-          <div className="feed-track">
-            <FeedSet />
-            <FeedSet hidden />
-          </div>
+        <pre className="kq-plan">
+          <span className="kw">MATCH</span> (r:<b>Recall</b> {'{'}id:<em>&quot;RC-118&quot;</em>{'}'})-[:<b>AFFECTS</b>]-&gt;(p:<b>Part</b>)
+          {'\n'}
+          {'      '}&lt;-[:<b>SUPPLIES</b>]-(s:<b>Supplier</b>) <span className="kw">RETURN</span> s, count(p)
+        </pre>
+        <div className="kq-head">
+          <span>Supplier</span>
+          <span>Parts</span>
+          <span>Sites</span>
+          <span>Score</span>
         </div>
+        <ul className="kq-rows" role="list">
+          {RESULTS.map(([name, parts, sites, score], i) => (
+            <li style={v({ '--i': i })} key={name}>
+              <span>{name}</span>
+              <span>{parts}</span>
+              <span>{sites}</span>
+              <span className="kq-score">
+                <i style={v({ '--r': score })}></i>
+                {score}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="kq-foot">3 suppliers · 3 parts · 1,284 nodes visited in 38 ms</div>
       </div>
-      <div className="case">
+      <div className="case kq-case">
         <div className="case-head">
-          <b className="tag tag-bad">Conflict</b>
-          <span>Part 7731 · 7 linked records</span>
+          <b className="tag tag-warn">Path</b>
+          <span>RC-118 → 3 parts → 3 suppliers</span>
         </div>
-        <svg className="net" viewBox="0 0 240 172">
-          <path className="net-in" d="M24 26C48 30 62 40 77 50.7" />
-          <path className="net-out" d="M173.6 97.2C196 110 206 126 216 148" />
-          <path className="net-ring" d="M120 30 163 50.7 173.6 97.2 143.9 134.6 96.1 134.6 66.4 97.2 77 50.7Z" />
-          <path
-            className="net-spoke"
-            d="M120 85 120 30M120 85 163 50.7M120 85 173.6 97.2M120 85 143.9 134.6M120 85 96.1 134.6M120 85 66.4 97.2M120 85 77 50.7"
-          />
-          <circle className="net-pulse" cx="120" cy="85" r="12" />
-          <rect className="net-dev" x="111" y="76" width="18" height="18" rx="4" />
-          <g className="net-acc">
-            <circle cx="120" cy="30" r="6.5" />
-            <circle cx="163" cy="50.7" r="6.5" />
-            <circle cx="173.6" cy="97.2" r="6.5" />
-            <circle cx="143.9" cy="134.6" r="6.5" />
-            <circle cx="96.1" cy="134.6" r="6.5" />
-            <circle cx="66.4" cy="97.2" r="6.5" />
-            <circle cx="77" cy="50.7" r="6.5" />
-          </g>
-          <circle className="net-ext" cx="24" cy="26" r="5" />
-          <rect className="net-ext" x="211" y="143" width="10" height="10" rx="2" transform="rotate(45 216 148)" />
-          <text className="net-t" x="32" y="17">
-            Spec sheet rev C
-          </text>
-          <text className="net-t" x="204" y="166" textAnchor="end">
-            Field report
-          </text>
-          <text className="net-t" x="120" y="112" textAnchor="middle">
-            1 part
+        <svg className="net kg" viewBox="0 0 240 180">
+          <path className="kg-dim" d={DIM.join('')} />
+          {HOPS.map((d, i) => (
+            <path className="kg-hop" pathLength="1" d={d} style={v({ '--i': i })} key={d} />
+          ))}
+          {OTHERS.map(([cx, cy]) => (
+            <circle className="kg-other" cx={cx} cy={cy} r="4" key={`${cx}-${cy}`} />
+          ))}
+          <rect className="kg-recall" x={RECALL[0] - 7} y={RECALL[1] - 7} width="14" height="14" rx="2" transform={`rotate(45 ${RECALL[0]} ${RECALL[1]})`} />
+          {PARTS.map(([cx, cy, label], i) => (
+            <g className="kg-part" style={v({ '--i': i })} key={label}>
+              <rect x={cx - 6} y={cy - 6} width="12" height="12" rx="2.5" />
+              <text className="net-t" x={cx} y={cy + 18} textAnchor="middle">
+                {label}
+              </text>
+            </g>
+          ))}
+          {SUPPLIERS.map(([cx, cy, label], i) => (
+            <g className="kg-sup" style={v({ '--i': i })} key={label}>
+              <circle className="kg-ring" cx={cx} cy={cy} r="7" />
+              <circle cx={cx} cy={cy} r="7" />
+              <text className="net-t" x={cx} y={cy - 12} textAnchor="middle">
+                {label}
+              </text>
+            </g>
+          ))}
+          <text className="net-t kg-recall-t" x={RECALL[0] + 12} y={RECALL[1] - 10}>
+            Recall RC-118
           </text>
         </svg>
         <div className="case-foot">
           <span>
-            <small>Records</small>7
+            <small>Hops</small>2
+          </span>
+          <span>
+            <small>Sources</small>14 docs
           </span>
           <span>
             <small>Conf.</small>0.94
-          </span>
-          <span>
-            <small>Traced in</small>0.4 s
           </span>
         </div>
       </div>

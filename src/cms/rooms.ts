@@ -16,13 +16,15 @@ export const ROOMS = [
 export type Room = (typeof ROOMS)[number]['value']
 
 /* The five product pictures are drawn in code (src/app/(site)/_pictures).
-   Each can be used by one product. Their names and figures are samples. */
+   Each can be used by one product. Their names and figures are samples.
+   The values are stored in the database, so they keep their first names
+   ('assistant' is now the fine-tuning console). */
 export const PICTURES = [
-  { label: 'Models: an enterprise assistant answering on a phone', value: 'assistant' },
-  { label: 'Evaluation: an evaluation card, made like a metal card', value: 'evaluation' },
-  { label: 'Knowledge: a document monitor and an entity graph', value: 'knowledge' },
-  { label: 'Learning: accuracy kept up by updates, on a slab', value: 'learning' },
-  { label: 'Deployment: memory to serve a model, before and after compression', value: 'deployment' },
+  { label: 'Models: a fine-tuning run, its loss curve and log', value: 'assistant' },
+  { label: 'Evaluation: an evaluation report with its release gate', value: 'evaluation' },
+  { label: 'Knowledge: a graph query and the path it found', value: 'knowledge' },
+  { label: 'Learning: weekly updates on a slab, with the model registry', value: 'learning' },
+  { label: 'Deployment: a 70B model on four GPUs, then a 3B one on one', value: 'deployment' },
 ] as const
 
 export type Picture = (typeof PICTURES)[number]['value']

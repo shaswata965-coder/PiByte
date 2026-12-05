@@ -81,6 +81,28 @@ export const Products: CollectionConfig = {
       admin: { description: 'The section headline. It rises in word by word.' },
     },
     {
+      name: 'body',
+      type: 'textarea',
+      maxLength: 320,
+      admin: { description: 'Optional. A short paragraph under the headline.' },
+    },
+    {
+      name: 'specs',
+      label: 'Spec lines',
+      type: 'array',
+      maxRows: 3,
+      admin: { description: 'Optional. Up to three short lines under the paragraph: a label and what it is.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'label', type: 'text', required: true, maxLength: 16 },
+            { name: 'value', type: 'text', required: true, maxLength: 48 },
+          ],
+        },
+      ],
+    },
+    {
       name: 'ctas',
       label: 'Buttons',
       type: 'array',

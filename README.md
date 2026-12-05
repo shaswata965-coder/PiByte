@@ -10,9 +10,18 @@ The page keeps the design and motion of the Larch demo it grew from (see
 "How it is built"): the opening animation, the headlines that rise word by
 word, the giant serif capability menu, the full-screen sections with their
 looping pictures, the thesis that lights up as you read, and the drawn
-backgrounds. The content follows the PiByte pitch deck. It makes no claim the
-deck doesn't. The pictures' names and figures are sample data, and the footer
-says so.
+backgrounds. The pictures are the consoles an ML team works in (a training
+run, an evaluation report, a graph query, a model registry, a deploy plan),
+and the page goes on past the capabilities: how an engagement runs,
+industries, selected work, research areas and notes from the lab.
+
+The content follows the PiByte pitch deck. Where the deck has no material
+(design partners, case studies, a client's quote, figures, notes), the page
+carries **realistic placeholders**, written as if real: every one is listed
+under "Before launch" below and can be replaced in the admin. Clients and
+the people quoted are fictional, and nothing is credited to a real team
+member. The pictures' names and figures are sample data, and the footer says
+so.
 
 ## Run it
 
@@ -54,9 +63,15 @@ pnpm dev
 
 Open http://localhost:3000 for the site and http://localhost:3000/admin for
 the CMS. On first start an empty database is filled with the page's copy and
-the admin account is made. Seeding only runs into an empty database, so don't
-point this at a database that already holds the old Larch content. Use a new
-one.
+the admin account is made. Don't point this at a database that holds the old
+Larch content. Use a new one.
+
+A PiByte database seeded before the content sections existed is brought up
+to date once, on the next start: the new sections (design partners, figures,
+how we work, industries, selected work, research notes) and each
+capability's paragraph and spec lines are filled in **only where they are
+empty**. Nothing already there is changed. The edition is kept in a hidden
+`contentVersion` field on the Home page, so this happens once.
 
 For a production build:
 
@@ -76,11 +91,16 @@ In order, with where each part is edited:
 |---|---|
 | The opening: the π draws itself beside the wordmark, with the line from "Why PiByte" | **Home page → Why PiByte** (heading) |
 | Opener: eyebrow, headline, email form, fine print, over a routing tree that grows | **Home page → Opener** |
+| Design partners: a line of names drifting past (hidden when the list is empty) | **Home page → Design partners** |
 | The capability menu: five names in giant serif | **Capabilities** |
-| Small Language Models, Evaluation | **Capabilities**; placement in **Home page → Layout** |
-| Why PiByte: the statement and the thesis that lights up | **Home page → Why PiByte** |
+| Small Language Models, Evaluation: headline, paragraph, three spec lines, buttons, picture | **Capabilities**; placement in **Home page → Layout** |
+| Why PiByte: the statement, the thesis that lights up, four figures that count up | **Home page → Why PiByte** |
 | Knowledge, Continual learning, Private deployment | **Capabilities**; placement in **Home page → Layout** |
+| How we work: the lifecycle as a ring with a light going round it, the toolkit, four ways to start | **Home page → Approach** |
+| Industries: one tab per industry, its use cases and a figure | **Home page → Industries** |
+| Selected work: case studies with their figures, and a client's quote | **Home page → Selected work** |
 | Applied research card | **Home page → Applied research** |
+| Research areas, numbered, then notes from the lab (linked when a note has a link) | **Home page → Research notes** |
 | Team: headline, intro, one card per person (initials, not portraits) | **Home page → Team** |
 | Close: "The right model for your data / domain / workflows / infrastructure", contact | **Home page → Close**; contact in **Site settings** |
 | Footer | **Site settings → Footer**, contact in **Site settings** |
@@ -89,16 +109,30 @@ Also in the admin:
 
 | In the admin | What it holds |
 |---|---|
-| **Capabilities** (the `products` collection, 5) | Name in the big menu, full title, both menu lines, headline, one or two buttons, colour room, picture, menu order |
+| **Capabilities** (the `products` collection, 5) | Name in the big menu, full title, both menu lines, headline, paragraph, up to three spec lines, one or two buttons, colour room, picture, menu order |
 | **Enquiries** | Every work email left in the opener's form, newest first, with a status (New, Contacted, Closed) and notes |
 | **Site settings** | Search and sharing title and description, header and phone-menu buttons, contact email, phone and location, footer text |
 | **Users** | Accounts. Admins manage content and accounts; editors manage content only |
 
-**Before launch, replace the placeholder contact details** in **Site
-settings → Header and contact**. The seed uses `hello@pibyte.example`,
-`+91 00000 00000` and `New Delhi, India`. The phone is optional: leave it
-empty and it disappears from the page. Also check the opener's error message,
-which some visitors will see if the form can't save.
+### Before launch
+
+The seed fills the page so it reads as finished, but these are
+**placeholders**. Replace or delete each one in the admin:
+
+| Placeholder | Where |
+|---|---|
+| Contact details: `hello@pibyte.example`, `+91 00000 00000`, `New Delhi, India` (the phone is optional: leave it empty and it disappears) | **Site settings → Header and contact** |
+| Eight design-partner names (Vantora Insurance, Kelvar Engineering, …), all fictional. Empty the list to hide the strip | **Home page → Design partners** |
+| The four figures under the statement (3B, −90%, 180 ms, 0) | **Home page → Why PiByte → Figures** |
+| One figure per industry (−87%, 41%, 3,000, 4×, 100%) | **Home page → Industries** |
+| Three case studies (Vantora Insurance, Kelvar Engineering, Orvane Health), their figures, and the quote from "Meera Iyer" | **Home page → Selected work** |
+| Four notes from the lab, credited to no one, with no links | **Home page → Research notes** |
+| The engagement lengths (2–4 weeks, 6–8 weeks, …) | **Home page → Approach** |
+| Each capability's spec lines | **Capabilities** |
+
+Also check the opener's error message, which some visitors will see if the
+form can't save. The marks beside client names are drawn from the name
+(`_components/Glyph.tsx`); swap them for real logos once you may show them.
 
 The five pictures and the two canvas scenes are drawn in code, so they are
 chosen, not edited. A capability picks one of the five pictures and one of the
@@ -106,11 +140,13 @@ nine solved colour rooms:
 
 | Picture | What it shows (sample data) |
 |---|---|
-| `assistant` | A phone: a claims-desk question, its grounding score counting up past the threshold, the sources used (an unvetted one left out), the answer |
-| `evaluation` | An evaluation card made like a metal payment card, turning in the light |
-| `knowledge` | A live document monitor and an open conflict: seven records around one part, two disagreeing |
-| `learning` | Accuracy on new questions over four changes: a model left unchanged falls, a model kept current recovers after each update |
-| `deployment` | Memory to serve a model: a 70B general model at 16-bit, then a 3B specialized one at 4-bit |
+| `assistant` (shown as "Models") | A fine-tuning console: loss curves drawing down, a log line per checkpoint, the evaluation at the last step, and the model card it produced. The key keeps its old name because it is stored in the database |
+| `evaluation` | An evaluation report against release gates: six suites, two baselines and the specialized model, each pass ticking, the gate stamping the sheet as it turns in the light |
+| `knowledge` | A question typed into a knowledge-graph console, its Cypher query and results, and the path lighting hop by hop from a recall to parts to suppliers |
+| `learning` | Accuracy on new questions over four changes on a floating slab (frozen model falls, continually updated model recovers), with the model registry promoting a canary to live |
+| `deployment` | A deploy plan: a 70B general model at 16-bit across four GPUs, then the 3B specialized one at 4-bit on one, its bits going dark and the serving figures turning over |
+
+Code, logs and figures in the pictures are set in JetBrains Mono.
 
 An editor can't enter a colour that fails contrast, or a link that isn't
 `#section`, `/path`, `https://…` or `mailto:…`. Every capability and both page
@@ -156,12 +192,12 @@ point there.
 | Part | Where |
 |---|---|
 | The page | `src/app/(site)/page.tsx` and one server component per section in `_components/`, fed by `_lib/content.ts` |
-| The pictures | `src/app/(site)/_pictures/`, in JSX and the page's colour tokens |
-| Styles | `src/app/(site)/styles/` (`tokens.css` is generated by the demo's `tools/solve-palette.mjs`) |
-| Behaviour (opening, entrances, theme, pause) | `_lib/site.js`, started on mount and released on unmount |
+| The pictures | `src/app/(site)/_pictures/`, in JSX and the page's colour tokens; their styles and loops in `styles/assets.css` |
+| Styles | `src/app/(site)/styles/`: `main.css` for type, layout and motion, `sections.css` for the content sections (`tokens.css` is generated by the demo's `tools/solve-palette.mjs`) |
+| Behaviour (opening, entrances, count-ups, theme, pause) | `_lib/site.js`, started on mount and released on unmount |
 | The two canvas scenes | `_lib/scenes.js` |
-| The form, the copy button, the turning last word | React client components: `LeadForm`, `ContactEmail`, `Endings` |
-| Fonts | `next/font` downloads Jost and Newsreader at build time and serves them from this site |
+| The form, the copy button, the turning last word, the industry tabs | React client components: `LeadForm`, `ContactEmail`, `Endings`, `Industries` |
+| Fonts | `next/font` downloads Jost, Newsreader and JetBrains Mono at build time and serves them from this site |
 | The CMS | `src/payload.config.ts` and `src/cms/`; first-start content in `src/cms/seed.ts` |
 
 Headlines are split into words on the server (`SplitWords`), so the words are
@@ -370,8 +406,22 @@ link), then `pnpm build` and `pnpm start`.
 
 ## Verified
 
-Checked in December 2026 with Playwright against a production build in this
-container. No MongoDB server could run there, so these runs used Payload's
+The content sections and console pictures were checked on 5 December 2026,
+against a local MongoDB 8.0 server:
+
+- `pnpm typecheck` and `pnpm build` pass.
+- **Seeding**: an empty database gets every section and each capability's
+  paragraph and spec lines; a second start changes nothing. A database
+  seeded with the first edition gets the new content filled in, and its
+  existing copy and placement are kept.
+- **Page**, with Playwright at 1440 and 390 wide, light and dark, with and
+  without reduced motion: no console errors or warnings, no horizontal
+  scroll. The figures count up, the lifecycle ring and its steps light in
+  turn, the industry tabs work by click and by arrow keys, Home and End, the
+  partners' line drifts, and the pause button stops the loops.
+
+The earlier release was checked in December 2026 with Playwright against a
+production build in this container. No MongoDB server could run there, so these runs used Payload's
 SQLite adapter in place of MongoDB. The MongoDB build type-checks and
 compiles. The page and admin code are the same either way.
 

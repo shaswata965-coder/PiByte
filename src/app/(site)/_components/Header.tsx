@@ -2,12 +2,16 @@ import type { Product, Site } from '@/payload-types'
 
 import { Mark } from './Mark'
 
-/* The page's own sections, after the Capabilities menu. */
+/* The page's own sections, after the Capabilities menu. The header has
+   room for the ones marked `nav`; the drawer and the footer list them all. */
 export const SECTIONS = [
-  { href: '#about', label: 'Why PiByte' },
-  { href: '#research', label: 'Research' },
-  { href: '#team', label: 'Team' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#about', label: 'Why PiByte', nav: false },
+  { href: '#approach', label: 'Approach', nav: true },
+  { href: '#industries', label: 'Industries', nav: true },
+  { href: '#work', label: 'Work', nav: true },
+  { href: '#research', label: 'Research', nav: true },
+  { href: '#team', label: 'Team', nav: true },
+  { href: '#contact', label: 'Contact', nav: true },
 ]
 
 export function Header({ products, site }: { products: Product[]; site: Site }) {
@@ -43,7 +47,7 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
               ))}
             </ul>
           </div>
-          {SECTIONS.map((s) => (
+          {SECTIONS.filter((s) => s.nav).map((s) => (
             <a className="nav-link" href={s.href} key={s.href}>
               {s.label}
             </a>

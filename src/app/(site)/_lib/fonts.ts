@@ -1,4 +1,4 @@
-import { Jost, Newsreader } from 'next/font/google'
+import { JetBrains_Mono, Jost, Newsreader } from 'next/font/google'
 
 /* The reference's type pairing, self-hosted: downloaded once at build time
    and served from this origin, so a visitor never contacts Google. Shared
@@ -12,5 +12,10 @@ const newsreader = Newsreader({
   display: 'swap',
 })
 
-/* Classes for <html> that publish --font-jost and --font-newsreader. */
-export const fontVariables = `${jost.variable} ${newsreader.variable}`
+/* The pictures' code, logs and figures: a monospace for the consoles. Not
+   preloaded, since nothing above the fold uses it. */
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false })
+
+/* Classes for <html> that publish --font-jost, --font-newsreader and
+   --font-mono. */
+export const fontVariables = `${jost.variable} ${newsreader.variable} ${mono.variable}`

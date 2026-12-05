@@ -18,8 +18,8 @@
        them from the top when it comes back
      · every entrance replays each time its section comes back into view
      · small things: a reading-progress hairline on the header, the thesis
-       lighting up as you read it, depth under the pointer, and the deployment
-       legend pointing at its slice
+       lighting up as you read it, depth under the pointer, and figures
+       counting up as they arrive
 
    What changed in the port: headlines arrive already split into words
    (<SplitWords />), so this only arms them; the opener's form, the copy
@@ -117,7 +117,7 @@ export function initSite() {
         else s.setAttribute('data-offscreen', '');
       });
     }, { rootMargin: '60px 0px' }));
-    document.querySelectorAll('.ph, .final, .research, .about').forEach(function (s) {
+    document.querySelectorAll('.ph, .final, .research, .about, .approach, .proof').forEach(function (s) {
       s.setAttribute('data-offscreen', '');
       away.observe(s);
     });
@@ -185,13 +185,6 @@ export function initSite() {
     });
   }
 
-  /* ---- the deployment legend points at its slice ------------------------- */
-  var donut = document.querySelector('.a-deploy');
-  if (donut) donut.querySelectorAll('.legend li').forEach(function (li, i) {
-    li.addEventListener('pointerenter', function () { donut.setAttribute('data-focus', String(i + 1)); }, sig);
-    li.addEventListener('pointerleave', function () { donut.removeAttribute('data-focus'); }, sig);
-  });
-
   function teardown() {
     ac.abort();
     observers.forEach(function (o) { o.disconnect(); });
@@ -228,7 +221,7 @@ export function initSite() {
   /* Copy that follows its headline waits for it; copy before it (an
      eyebrow) goes first. */
   fades.forEach(function (el) {
-    var box = el.closest('.ph-copy, .final-inner, .research-card, .team-head');
+    var box = el.closest('.ph-copy, .final-inner, .research-card, .team-head, .sec-head, .wq');
     var head = box && box.querySelector('[data-at]');
     var delay = 0;
     if (head && (head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) {
@@ -269,6 +262,40 @@ export function initSite() {
   afterIntro(function () {
     heads.concat(fades, reveals).forEach(function (el) { inView.observe(el); outView.observe(el); });
   });
+
+  /* Figures count up from zero as they arrive ("3B", "−87%", "$0.40",
+     "180 ms": the number in the middle counts, what is around it stays),
+     and go back to zero once they have gone, to count again next time. */
+  var counts = Array.prototype.slice.call(document.querySelectorAll('[data-count]')).map(function (el) {
+    /* The value is in the attribute as well as the text, so a second run
+       (React mounts effects twice in development) still knows the target. */
+    var m = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec((el.getAttribute('data-count') || el.textContent).trim());
+    if (!m) return null;
+    var dec = (m[2].split('.')[1] || '').length;
+    var fmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[2].indexOf(',') > -1 });
+    return { el: el, pre: m[1], to: parseFloat(m[2].replace(/,/g, '')), post: m[3], fmt: fmt, raf: 0 };
+  }).filter(Boolean);
+  function show(c, n) { c.el.textContent = c.pre + c.fmt.format(n) + c.post; }
+  function count(c) {
+    var t0 = performance.now(), dur = 1400;
+    cancelAnimationFrame(c.raf);
+    (function tick(now) {
+      var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+      show(c, c.to * e);
+      if (t < 1) c.raf = requestAnimationFrame(tick);   /* at most 1.4 s; harmless after teardown */
+    })(t0);
+  }
+  if (counts.length) {
+    counts.forEach(function (c) { if (c.to > 0) show(c, 0); });
+    var countIn = watch(new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var c = counts.filter(function (k) { return k.el === e.target; })[0];
+        if (!c || c.to === 0) return;
+        if (e.isIntersecting) count(c); else { cancelAnimationFrame(c.raf); show(c, 0); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' }));
+    afterIntro(function () { counts.forEach(function (c) { countIn.observe(c.el); }); });
+  }
 
   /* The product pictures rise into place as their section arrives, and sink
      back out of sight once it has gone, so they rise again next time. */

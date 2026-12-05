@@ -7,6 +7,7 @@ import { getContent } from './_lib/content'
 import { fontVariables } from './_lib/fonts'
 import './styles/tokens.css'
 import './styles/main.css'
+import './styles/sections.css'
 import './styles/assets.css'
 import './styles/intro.css'
 

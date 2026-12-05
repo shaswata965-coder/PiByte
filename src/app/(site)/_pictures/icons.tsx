@@ -1,7 +1,8 @@
 /* The capability menu's icons, one per picture. */
 
-export const AssistantIcon = () => (
-  <svg viewBox="0 0 140 140"><path className="ic-soft" d="M22 92a48 48 0 0 1 96 0z" /><path className="ic-line" d="M22 92a48 48 0 0 1 96 0" /><path className="ic-gold" d="M22 92a48 48 0 0 1 80.6-35.2" /><path className="ic-line" d="M70 92 96 62" /><circle className="ic-dot" cx="70" cy="92" r="6" /><path className="ic-line" d="M30 106h80M44 118h52" /></svg>
+/* A console with its loss curve falling to a gold point. */
+export const TrainIcon = () => (
+  <svg viewBox="0 0 140 140"><rect className="ic-soft" x="16" y="26" width="108" height="88" rx="10" /><rect className="ic-line" x="16" y="26" width="108" height="88" rx="10" /><path className="ic-line" d="M16 44h108" /><circle className="ic-dot" cx="27" cy="35" r="3" /><circle className="ic-dot" cx="37" cy="35" r="3" /><path className="ic-gold" d="M30 58c10 26 20 36 36 38s30 1 44 1" /><circle className="ic-goldfill" cx="110" cy="97" r="6" /><path className="ic-line" d="M30 104h20" /></svg>
 )
 
 export const KnowledgeIcon = () => (
@@ -12,10 +13,12 @@ export const LearningIcon = () => (
   <svg viewBox="0 0 140 140"><path className="ic-soft" d="M70 70 122 38v64z" /><path className="ic-line" d="M18 84c10-4 14-22 26-20s12 18 26 6" /><path className="ic-gold" d="M70 70c14-6 30 2 52 0" /><path className="ic-line" d="M18 112h104" /><circle className="ic-dot" cx="70" cy="70" r="6" /></svg>
 )
 
+/* A chip: most of it released, one gold quarter still in use. */
 export const DeploymentIcon = () => (
-  <svg viewBox="0 0 140 140"><circle className="ic-soft" cx="66" cy="74" r="44" /><path className="ic-line" d="M66 30a44 44 0 1 0 44 44H66z" /><path className="ic-goldfill" d="M76 20a44 44 0 0 1 44 44H76z" /><circle className="ic-hole" cx="66" cy="74" r="18" /></svg>
+  <svg viewBox="0 0 140 140"><rect className="ic-soft" x="34" y="34" width="72" height="72" rx="10" /><path className="ic-line" d="M52 22v12M70 22v12M88 22v12M52 106v12M70 106v12M88 106v12M22 52h12M22 70h12M22 88h12M106 52h12M106 70h12M106 88h12" /><rect className="ic-line" x="34" y="34" width="72" height="72" rx="10" /><rect className="ic-goldfill" x="46" y="46" width="22" height="22" rx="4" /><rect className="ic-line" x="72" y="46" width="22" height="22" rx="4" /><rect className="ic-line" x="46" y="72" width="22" height="22" rx="4" /><rect className="ic-line" x="72" y="72" width="22" height="22" rx="4" /></svg>
 )
 
+/* Three scores against a dashed gate, the last one clearing it with a tick. */
 export const EvaluationIcon = () => (
-  <svg viewBox="0 0 140 140"><rect className="ic-soft" x="18" y="34" width="104" height="66" rx="10" /><rect className="ic-line" x="18" y="34" width="104" height="66" rx="10" /><path className="ic-line" d="M32 56h40M32 70h28M32 84h34" /><path className="ic-gold" d="M90 100l-4 18 12-6 12 6-4-18" /><circle className="ic-goldfill" cx="98" cy="88" r="17" /><path className="ic-onfill" d="M90 88l6 6 10-11" /></svg>
+  <svg viewBox="0 0 140 140"><path className="ic-soft" d="M20 118V22h100v96z" /><path className="ic-line" d="M20 118h100" /><rect className="ic-line" x="30" y="70" width="18" height="48" rx="3" /><rect className="ic-line" x="58" y="82" width="18" height="36" rx="3" /><rect className="ic-goldfill" x="86" y="44" width="18" height="74" rx="3" /><path className="ic-gate" d="M22 60h96" /><circle className="ic-goldfill" cx="95" cy="28" r="13" /><path className="ic-onfill" d="M89 28l4.5 4.5 8-9" /></svg>
 )

@@ -47,7 +47,8 @@ export function ProductMenu({ products }: { products: Product[] }) {
   )
 }
 
-/* A full-bleed capability hero: its looping picture behind, copy over it. */
+/* A full-bleed capability hero: its looping picture behind, and over it the
+   copy: its headline, a paragraph, and three lines of specification. */
 export function ProductSection({ product: p }: { product: Product }) {
   const { Picture } = PICTURES[p.picture]
   const gradient = p.room === 'dawn' ? ' ph-gradient' : ''
@@ -68,6 +69,21 @@ export function ProductSection({ product: p }: { product: Product }) {
           <h2 id={`${p.slug}-h`} className="t-h2" data-at="">
             <SplitWords text={p.headline} />
           </h2>
+          {p.body ? (
+            <p className="ph-body" data-at-fade="">
+              {p.body}
+            </p>
+          ) : null}
+          {p.specs?.length ? (
+            <dl className="ph-specs" data-at-fade="">
+              {p.specs.map((s, i) => (
+                <div key={s.id ?? i}>
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           <div className="ctas" data-at-fade="">
             {(p.ctas ?? []).map((c) => (
               <a className={`btn btn-${c.style}`} href={c.href} key={c.id ?? c.label}>
