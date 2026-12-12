@@ -1,7 +1,7 @@
 import type { Site } from '@/payload-types'
 
 import { to } from '../_lib/links'
-import { Mark } from './Mark'
+import { Mark, Wordmark } from './Logo'
 
 /* The floating header: the logo, the links from Site settings, the theme
    switch and the call to action. On a phone the links move into a menu.
@@ -15,8 +15,8 @@ export function Header({ site, onHome = true }: { site: Site; onHome?: boolean }
       <header className="hdr">
         <div className="hdr-left">
           <a className="brand" href={onHome ? '#top' : '/'} aria-label={`${site.seo.siteName}, ${onHome ? 'back to top' : 'home'}`}>
-            <Mark />
-            <span className="wordmark">pibyte</span>
+            <Mark weight={2.2} />
+            <Wordmark />
           </a>
           <a className="btn btn-solid btn-sm hdr-cta-m" href={cta}>
             {site.headerCta}

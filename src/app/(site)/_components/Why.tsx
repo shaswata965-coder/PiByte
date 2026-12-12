@@ -12,7 +12,7 @@ export function Why({ why: w }: { why: Home['why'] }) {
   const items = w.items ?? []
   if (!items.length) return null
   return (
-    <section className="why rm-lichen" id="why" aria-labelledby="why-h">
+    <section className="why rm-ivory" id="why" aria-labelledby="why-h">
       <div className="wrap why-inner">
         <SectionHead id="why-h" eyebrow={w.eyebrow} heading={w.heading} intro={w.intro} />
         <ol className="reasons" role="list">

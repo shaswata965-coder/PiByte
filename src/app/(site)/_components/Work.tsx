@@ -10,7 +10,7 @@ export function Work({ work: w }: { work: Home['work'] }) {
   const items = w.items ?? []
   if (!items.length) return null
   return (
-    <section className="work rm-olive" id="work" aria-labelledby="work-h">
+    <section className="work rm-umber" id="work" aria-labelledby="work-h">
       <div className="wrap">
         <SectionHead id="work-h" eyebrow={w.eyebrow} heading={w.heading} intro={w.intro} />
         <ul className="cards cards-work" role="list">

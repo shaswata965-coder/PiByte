@@ -11,7 +11,7 @@ export function Engagements({ engagements: e }: { engagements?: Home['engagement
   const items = e?.items ?? []
   if (!e?.heading || !items.length) return null
   return (
-    <section className="engagements rm-spruce" id="engagements" aria-labelledby="engagements-h">
+    <section className="engagements rm-onyx" id="engagements" aria-labelledby="engagements-h">
       <div className="wrap">
         <SectionHead id="engagements-h" eyebrow={e.eyebrow} heading={e.heading} intro={e.intro} />
         <ol className="engs" role="list">

@@ -1,12 +1,14 @@
 import type { Home } from '@/payload-types'
 
 import { v } from '../_lib/v'
-import { MARK_PATH } from './Mark'
+import { MARK_DOT, MarkShapes } from './Logo'
 import { MotionButton } from './MotionButton'
 import { SectionHead } from './SectionHead'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const r1 = (n: number) => Math.round(n * 10) / 10
+/* The mark's scale at the ring's hub: about 110 units wide. */
+const CORE = 0.104
 
 /* The lifecycle as a ring: a node per step, a light going round it, and
    each step lighting as the light reaches it, here and in the list beside
@@ -44,8 +46,9 @@ function Loop({ names }: { names: string[] }) {
           </g>
         )
       })}
-      <g className="ap-core">
-        <path transform={`translate(${C - 26} ${C - 26}) scale(2.2)`} d={MARK_PATH} />
+      {/* The mark at the hub, its dot on the ring's centre. */}
+      <g className="ap-core" transform={`translate(${r1(C - MARK_DOT.cx * CORE)} ${r1(C - MARK_DOT.cy * CORE)}) scale(${CORE})`}>
+        <MarkShapes weight={1.5} />
       </g>
     </svg>
   )
@@ -59,7 +62,7 @@ export function Approach({ approach: a }: { approach: Home['approach'] }) {
   if (!steps.length) return null
   const ring = steps.length >= 3
   return (
-    <section className="approach rm-spruce" id="approach" aria-labelledby="approach-h" style={v({ '--n': steps.length })}>
+    <section className="approach rm-onyx" id="approach" aria-labelledby="approach-h" style={v({ '--n': steps.length })}>
       <div className="wrap">
         <SectionHead id="approach-h" eyebrow={a.eyebrow} heading={a.heading} intro={a.intro} />
         <div className={ring ? 'ap-loop' : 'ap-loop ap-plain'}>

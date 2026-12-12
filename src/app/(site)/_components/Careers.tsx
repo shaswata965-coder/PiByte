@@ -2,16 +2,16 @@ import type { Home } from '@/payload-types'
 
 import { SplitWords } from './SplitWords'
 
-/* Careers: a wide band in the dawn gradient, the headline rising in, a
+/* Careers: a wide band in the gold gradient, the headline rising in, a
    line about who we're looking for, and the button. Without a link set in
    the admin, the button starts an email to the contact address. */
 export function Careers({ careers: c, email }: { careers: Home['careers']; email: string }) {
   const subject = c.eyebrow || c.heading
   const href = c.buttonHref || `mailto:${email}?subject=${encodeURIComponent(subject)}`
   return (
-    <section className="careers rm-lichen" id="careers" aria-labelledby="careers-h">
+    <section className="careers rm-ivory" id="careers" aria-labelledby="careers-h">
       <div className="wrap">
-        <div className="careers-card rm-dawn" data-reveal="">
+        <div className="careers-card rm-aurum" data-reveal="">
           <div className="careers-copy">
             {c.eyebrow ? (
               <p className="eyebrow-serif" data-at-fade="">

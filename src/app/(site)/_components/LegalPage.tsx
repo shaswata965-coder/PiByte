@@ -44,7 +44,7 @@ export async function legalMetadata(which: Which): Promise<Metadata> {
 }
 
 /* /privacy and /terms: the header and footer of the home page around a
-   column of text, in the page's lichen room. */
+   column of text, in the page's ivory room. */
 export async function LegalPage({ which }: { which: Which }) {
   const { site } = await getContent()
   const page = site.legal[which]
@@ -54,7 +54,7 @@ export async function LegalPage({ which }: { which: Which }) {
         Skip to main content
       </a>
       <Header site={site} onHome={false} />
-      <main id="main" className="legal rm-lichen">
+      <main id="main" className="legal rm-ivory">
         <article className="wrap legal-inner">
           <h1 className="t-h1">{page.title}</h1>
           <div className="legal-body">{blocks(page.body)}</div>

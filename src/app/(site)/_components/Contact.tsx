@@ -11,7 +11,7 @@ import { SplitWords } from './SplitWords'
 export function Contact({ contact: c, details, services }: { contact: Home['contact']; details: Site['contact']; services: string[] }) {
   const tel = details.phone ? details.phone.replace(/[^\d+]/g, '') : ''
   return (
-    <section className="contact-sec rm-peat" id="contact" aria-labelledby="contact-h">
+    <section className="contact-sec rm-ebony" id="contact" aria-labelledby="contact-h">
       <div className="contact-media" aria-hidden="true">
         <canvas className="scene" data-scene="loss"></canvas>
       </div>

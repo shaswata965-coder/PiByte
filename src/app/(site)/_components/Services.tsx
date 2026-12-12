@@ -10,7 +10,7 @@ export function Services({ services: s }: { services: Home['services'] }) {
   const items = s.items ?? []
   if (!items.length) return null
   return (
-    <section className="services rm-petrol" id="services" aria-labelledby="services-h">
+    <section className="services rm-graphite" id="services" aria-labelledby="services-h">
       <div className="wrap">
         <SectionHead id="services-h" eyebrow={s.eyebrow} heading={s.heading} intro={s.intro} />
         <ul className="cards" role="list">

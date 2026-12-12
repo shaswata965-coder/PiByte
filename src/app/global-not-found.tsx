@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Mark } from './(site)/_components/Mark'
+import { Mark, Wordmark } from './(site)/_components/Logo'
 import { fontVariables } from './(site)/_lib/fonts'
 import './(site)/styles/tokens.css'
 import './(site)/styles/main.css'
@@ -23,11 +23,11 @@ export default function GlobalNotFound() {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME }} />
       </head>
-      <body className="rm-spruce">
+      <body className="rm-onyx">
         <main className="nf wrap">
           <a className="brand" href="/" aria-label="Pibyte, home">
-            <Mark />
-            <span className="wordmark">pibyte</span>
+            <Mark weight={2.2} />
+            <Wordmark />
           </a>
           <p className="eyebrow-serif">Page not found</p>
           <h1 className="t-h1">There’s nothing at this address.</h1>

@@ -20,7 +20,7 @@ export function Team({ team }: { team?: Home['team'] | null }) {
   const members = team?.members ?? []
   if (!team?.heading || !members.length) return null
   return (
-    <section className="team rm-lichen" id="team" aria-labelledby="team-h">
+    <section className="team rm-ivory" id="team" aria-labelledby="team-h">
       <div className="wrap">
         <div className="team-head">
           <h2 id="team-h" className="t-h2" data-at="">

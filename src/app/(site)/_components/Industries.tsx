@@ -11,7 +11,7 @@ export function Industries({ industries: d }: { industries: Home['industries'] }
   const items = d.items ?? []
   if (!items.length) return null
   return (
-    <section className="industries rm-oxblood" id="industries" aria-labelledby="industries-h">
+    <section className="industries rm-gilt" id="industries" aria-labelledby="industries-h">
       <div className="wrap">
         <SectionHead id="industries-h" eyebrow={d.eyebrow} heading={d.heading} intro={d.intro} />
         <ul className="tiles" role="list">

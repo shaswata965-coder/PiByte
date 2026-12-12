@@ -9,7 +9,7 @@ import { SplitWords } from './SplitWords'
 export function Hero({ hero }: { hero: Home['hero'] }) {
   const buttons = hero.buttons ?? []
   return (
-    <section className="ph ph-first rm-spruce" id="top" aria-labelledby="hero-h">
+    <section className="ph ph-first rm-onyx" id="top" aria-labelledby="hero-h">
       <div className="ph-media">
         <canvas className="scene" data-scene="tree" aria-hidden="true"></canvas>
         <div className="ph-overlay ov-hero" aria-hidden="true"></div>

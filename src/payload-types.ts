@@ -124,7 +124,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Sent with the contact form on the home page, newest first.
+ * What visitors send with the contact form on the home page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "enquiries".

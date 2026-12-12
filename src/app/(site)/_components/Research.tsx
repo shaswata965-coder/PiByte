@@ -43,9 +43,9 @@ function Bubble() {
 export function Research({ research: r }: { research: Home['research'] }) {
   const areas = r.areas ?? []
   return (
-    <section className="research rm-lichen" id="research" aria-labelledby="research-h">
+    <section className="research rm-ivory" id="research" aria-labelledby="research-h">
       <div className="wrap">
-        <div className="research-card rm-moss" data-reveal="">
+        <div className="research-card rm-parchment" data-reveal="">
           <div className="research-head" data-at-fade="">
             <p className="research-wm">{r.label}</p>
             <Bubble />

@@ -1,11 +1,16 @@
 /* The opening, after clyde.us's loader. Its whole timeline is CSS (styles/intro.css):
-   the letters close up, the π draws itself bar first, its four nodes light,
-   gold needles burst outward and the line opens beside it. */
+   the logo builds itself as it stands in the brand file, gold on black. The
+   three triangles draw, outer to inner; the letters arrive spread apart and
+   close up; the dot lands; gold needles burst from it; and the line opens
+   underneath. */
 import { v } from '../_lib/v'
+import { LOCKUP_BOX, MarkShapes, WordShapes } from './Logo'
 
-const LETTERS = ['p', 'i', 'b', 'y', 't', 'e']
-/* Where each letter starts before closing up, in em from its resting place. */
-const SPREAD = ['-1.18em', '-.71em', '-.24em', '.24em', '.71em', '1.18em']
+/* Eight needles round the dot, each pointing the way it travels. */
+const NEEDLES = Array.from({ length: 8 }, (_, k) => {
+  const a = ((k * 45 + 22.5) * Math.PI) / 180
+  return { x: Math.cos(a).toFixed(3), y: Math.sin(a).toFixed(3), r: `${(k * 45 + 22.5 + 90).toFixed(1)}deg` }
+})
 
 export function Intro({ tagline }: { tagline: string }) {
   return (
@@ -13,25 +18,19 @@ export function Intro({ tagline }: { tagline: string }) {
       <div className="intro-bg"></div>
       <div className="intro-lockup">
         <div className="intro-logo">
-          <svg className="intro-mark" viewBox="0 0 120 120">
-            <path className="im-line im-trunk" pathLength="1" d="M20 37.5h80" />
-            <path className="im-line im-b1" pathLength="1" d="M47.5 37.5v60" />
-            <path className="im-line im-b2" pathLength="1" d="M75 37.5v45c0 9 4.5 13 13 13" />
-            <circle className="im-tip" style={v({ '--k': '0' })} cx="20" cy="37.5" r="5.2" />
-            <circle className="im-tip" style={v({ '--k': '1' })} cx="100" cy="37.5" r="5.2" />
-            <circle className="im-tip" style={v({ '--k': '2' })} cx="47.5" cy="97.5" r="5.2" />
-            <circle className="im-tip" style={v({ '--k': '3' })} cx="88" cy="95.5" r="5.2" />
+          <svg className="intro-svg" viewBox={LOCKUP_BOX}>
+            <MarkShapes />
+            <WordShapes tm />
           </svg>
-          <span className="intro-word">
-            {LETTERS.map((l, i) => (
-              <span style={v({ '--i': String(i), '--sx': SPREAD[i] })} key={i}>
-                {l}
-              </span>
+          <span className="intro-burst">
+            {NEEDLES.map((n, k) => (
+              <i style={v({ '--x': n.x, '--y': n.y, '--a': n.r, '--k': String(k) })} key={k}></i>
             ))}
           </span>
-          <span className="intro-burst"><i style={v({ '--x': '0.924', '--y': '0.383', '--a': '103.0deg', '--k': '0' })}></i><i style={v({ '--x': '0.383', '--y': '0.924', '--a': '143.3deg', '--k': '1' })}></i><i style={v({ '--x': '-0.383', '--y': '0.924', '--a': '-143.3deg', '--k': '2' })}></i><i style={v({ '--x': '-0.924', '--y': '0.383', '--a': '-103.0deg', '--k': '3' })}></i><i style={v({ '--x': '-0.924', '--y': '-0.383', '--a': '-77.0deg', '--k': '4' })}></i><i style={v({ '--x': '-0.383', '--y': '-0.924', '--a': '-36.7deg', '--k': '5' })}></i><i style={v({ '--x': '0.383', '--y': '-0.924', '--a': '36.7deg', '--k': '6' })}></i><i style={v({ '--x': '0.924', '--y': '-0.383', '--a': '77.0deg', '--k': '7' })}></i></span>
         </div>
-        <span className="intro-tag"><span>{tagline}</span></span>
+        <span className="intro-tag">
+          <span>{tagline}</span>
+        </span>
       </div>
       <div className="intro-paper"></div>
     </div>

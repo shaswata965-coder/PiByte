@@ -57,6 +57,13 @@ export default buildConfig({
     /* Payload's default avatar is Gravatar, which would send a hash of each
        editor's email to a third party (and the CSP blocks it anyway). */
     avatar: 'default',
+    /* The brand's logo on the sign-in page and its mark in the nav. */
+    components: {
+      graphics: {
+        Logo: '/cms/admin/Graphics#AdminLogo',
+        Icon: '/cms/admin/Graphics#AdminIcon',
+      },
+    },
   },
   collections: [Enquiries, Users],
   globals: [Home, Site],

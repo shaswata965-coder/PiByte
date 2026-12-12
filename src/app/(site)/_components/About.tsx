@@ -1,6 +1,6 @@
 import type { Home } from '@/payload-types'
 
-import { v } from '../_lib/v'
+import { MarkShapes } from './Logo'
 import { SplitWords } from './SplitWords'
 
 /* One layer of the stack: a slab seen from above at an angle, with a grid
@@ -20,20 +20,23 @@ function Layer({ y, k }: { y: number; k: number }) {
   )
 }
 
-/* About: a stack of model layers with the π growing out of it, the heading
+/* About: a stack of model layers with the mark settling over it, the heading
    in huge serif rising out of a mask, and the paragraph lighting up word by
    word as you read down it. */
 export function About({ about }: { about: Home['about'] }) {
   return (
-    <section className="about rm-lichen" id="about" aria-labelledby="about-h">
+    <section className="about rm-ivory" id="about" aria-labelledby="about-h">
       <div className="wrap about-inner">
         <div className="about-icon" data-icon-fade="" aria-hidden="true">
           <svg viewBox="0 0 180 180">
             <Layer y={134} k={1} />
             <Layer y={113} k={2} />
             <Layer y={92} k={3} />
-            <path className="ab-tree" d="M62 42h56M80 42v42M100 42v34c0 6 3 8.5 8.5 8.5" />
-            <g className="ab-leaves"><circle className="ab-leaf" style={v({ '--k': '0' })} cx="62" cy="42" r="4.4" /><circle className="ab-leaf" style={v({ '--k': '1' })} cx="118" cy="42" r="4.4" /><circle className="ab-leaf" style={v({ '--k': '2' })} cx="80" cy="84" r="4.4" /><circle className="ab-leaf" style={v({ '--k': '3' })} cx="108.5" cy="84.5" r="4.4" /></g>
+            <g className="ab-mark">
+              <g transform="translate(48.7 12.4) scale(0.067)">
+                <MarkShapes weight={2.4} />
+              </g>
+            </g>
           </svg>
         </div>
         {about.eyebrow ? (
