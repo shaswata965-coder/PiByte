@@ -1,6 +1,5 @@
 import type { Home } from '@/payload-types'
 
-import { LeadForm } from './LeadForm'
 import { MotionButton } from './MotionButton'
 import { SplitWords } from './SplitWords'
 
@@ -8,6 +7,7 @@ import { SplitWords } from './SplitWords'
    in from the left, split at each rule and settle as an answer, a
    retrieval or a hand-off to a person (_lib/scenes.js, "tree"). */
 export function Hero({ hero }: { hero: Home['hero'] }) {
+  const buttons = hero.buttons ?? []
   return (
     <section className="ph ph-first rm-spruce" id="top" aria-labelledby="hero-h">
       <div className="ph-media">
@@ -16,22 +16,26 @@ export function Hero({ hero }: { hero: Home['hero'] }) {
       </div>
       <div className="ph-inner wrap">
         <div className="ph-copy">
-          <p className="eyebrow-serif" data-at-fade="">
-            {hero.eyebrow}
-          </p>
+          {hero.eyebrow ? (
+            <p className="eyebrow-serif" data-at-fade="">
+              {hero.eyebrow}
+            </p>
+          ) : null}
           <h1 id="hero-h" className="t-h1" data-at="">
             <SplitWords text={hero.headline} />
           </h1>
-          <LeadForm
-            placeholder={hero.emailPlaceholder}
-            button={hero.buttonLabel}
-            thanks={hero.thanksMessage}
-            invalid={hero.invalidMessage}
-            error={hero.errorMessage}
-          />
-          <p className="fine" data-at-fade="">
-            {hero.finePrint}
+          <p className="hero-text" data-at-fade="">
+            {hero.text}
           </p>
+          {buttons.length ? (
+            <div className="ctas" data-at-fade="">
+              {buttons.map((b) => (
+                <a className={`btn btn-${b.style} btn-lg`} href={b.href} key={b.id ?? b.label}>
+                  {b.label}
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
       <MotionButton />

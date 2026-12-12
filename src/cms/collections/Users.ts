@@ -46,10 +46,19 @@ export const Users: CollectionConfig = {
       },
     ],
     beforeChange: [
-      /* The very first account is always an admin, whoever creates it. */
+      /* The very first account is always an admin, whoever creates it.
+         The filter matters: with none, Payload's MongoDB adapter counts with
+         the `count` command, which a replica set (Atlas) refuses inside the
+         transaction this hook runs in. With one it uses countDocuments,
+         which is allowed there. */
       async ({ data, operation, req }) => {
         if (operation !== 'create') return data
-        const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+        const { totalDocs } = await req.payload.count({
+          collection: 'users',
+          where: { email: { exists: true } },
+          overrideAccess: true,
+          req,
+        })
         return totalDocs === 0 ? { ...data, role: 'admin' } : data
       },
     ],

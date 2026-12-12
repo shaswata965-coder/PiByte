@@ -4,7 +4,6 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Enquiries } from './cms/collections/Enquiries'
-import { Products } from './cms/collections/Products'
 import { Users } from './cms/collections/Users'
 import { Home } from './cms/globals/Home'
 import { Site } from './cms/globals/Site'
@@ -49,9 +48,9 @@ export default buildConfig({
        admin is behind a sign-in, and Payload's default points at an image
        endpoint this app doesn't serve. */
     meta: {
-      titleSuffix: ' · PiByte CMS',
-      description: 'The content editor for the PiByte site.',
-      openGraph: { siteName: 'PiByte CMS', description: 'The content editor for the PiByte site.' },
+      titleSuffix: ' · Pibyte CMS',
+      description: 'The content editor for the Pibyte site.',
+      openGraph: { siteName: 'Pibyte CMS', description: 'The content editor for the Pibyte site.' },
       defaultOGImageType: 'off',
       icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
     },
@@ -59,7 +58,7 @@ export default buildConfig({
        editor's email to a third party (and the CSP blocks it anyway). */
     avatar: 'default',
   },
-  collections: [Products, Enquiries, Users],
+  collections: [Enquiries, Users],
   globals: [Home, Site],
   db: mongooseAdapter({
     url: databaseURL,

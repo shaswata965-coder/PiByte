@@ -12,7 +12,7 @@ import './(site)/styles/not-found.css'
    colours instead (experimental.globalNotFound in next.config.ts). The
    admin and the API answer their own unknown paths. */
 
-export const metadata: Metadata = { title: 'Page not found · PiByte' }
+export const metadata: Metadata = { title: 'Page not found · Pibyte' }
 
 /* The visitor's saved theme, before first paint, as on the page. */
 const THEME = `try { var t = localStorage.getItem('pibyte-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}`
@@ -25,7 +25,7 @@ export default function GlobalNotFound() {
       </head>
       <body className="rm-spruce">
         <main className="nf wrap">
-          <a className="brand" href="/" aria-label="PiByte, home">
+          <a className="brand" href="/" aria-label="Pibyte, home">
             <Mark />
             <span className="wordmark">pibyte</span>
           </a>

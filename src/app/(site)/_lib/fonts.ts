@@ -12,8 +12,9 @@ const newsreader = Newsreader({
   display: 'swap',
 })
 
-/* The pictures' code, logs and figures: a monospace for the consoles. Not
-   preloaded, since nothing above the fold uses it. */
+/* A monospace for the small technical labels: step numbers, tags, the
+   drawn backgrounds' annotations. Not preloaded, since nothing above the
+   fold uses it. */
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false })
 
 /* Classes for <html> that publish --font-jost, --font-newsreader and

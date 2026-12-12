@@ -1,5 +1,6 @@
 import type { Home } from '@/payload-types'
 
+import { v } from '../_lib/v'
 import { SplitWords } from './SplitWords'
 
 /* The applied-research card: its name beside a small network whose nodes
@@ -37,26 +38,30 @@ function Bubble() {
   )
 }
 
+/* Research: the word in large italic serif beside a small network whose
+   nodes light in turn, the headline, and the research areas as tags. */
 export function Research({ research: r }: { research: Home['research'] }) {
+  const areas = r.areas ?? []
   return (
     <section className="research rm-lichen" id="research" aria-labelledby="research-h">
       <div className="wrap">
         <div className="research-card rm-moss" data-reveal="">
           <div className="research-head" data-at-fade="">
-            <h2 className="research-wm" id="research-h">
-              {r.name}
-            </h2>
+            <p className="research-wm">{r.label}</p>
             <Bubble />
           </div>
-          <p className="t-quote research-sub" data-at="">
-            <SplitWords text={r.description} />
-          </p>
-          <div className="research-cta" data-at-fade="">
-            <a className="btn btn-ghost btn-lg" href={r.ctaHref}>
-              {r.ctaLabel}
-            </a>
-            <p className="t-small">{r.note}</p>
-          </div>
+          <h2 className="t-quote research-sub" id="research-h" data-at="">
+            <SplitWords text={r.heading} />
+          </h2>
+          {areas.length ? (
+            <ul className="research-areas" role="list" data-reveal="">
+              {areas.map((a, i) => (
+                <li style={v({ '--i': i })} key={a.id ?? i}>
+                  {a.name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </div>
     </section>

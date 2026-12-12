@@ -1,17 +1,65 @@
-import type { GlobalConfig } from 'payload'
+import type { ArrayField, Field, GlobalConfig, GroupField } from 'payload'
 
 import { signedIn } from '../access'
-import { revalidateHome } from '../revalidate'
+import { revalidateSite } from '../revalidate'
+import { safeHref } from '../validate'
 
-/* What every page shares: search snippet, header buttons, contact details
-   and footer. */
+/* What every page shares: the name and search snippet, the header's links
+   and button, the contact details, the footer, and the two legal pages. */
+
+const links = (name: string, label: string, maxRows: number, description: string): ArrayField => ({
+  name,
+  label,
+  type: 'array',
+  maxRows,
+  labels: { singular: 'Link', plural: 'Links' },
+  admin: { description },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'label', type: 'text', required: true, maxLength: 32 },
+        {
+          name: 'href',
+          label: 'Link',
+          type: 'text',
+          required: true,
+          validate: safeHref,
+          admin: { description: '#section, /path, https://… or mailto:…' },
+        },
+      ],
+    },
+  ],
+})
+
+const legalPage = (name: string, label: string, path: string): GroupField => ({
+  name,
+  label,
+  type: 'group',
+  admin: { description: `The page at ${path}.` },
+  fields: [
+    { name: 'title', type: 'text', required: true, maxLength: 60 },
+    {
+      name: 'body',
+      type: 'textarea',
+      required: true,
+      maxLength: 40000,
+      admin: {
+        rows: 16,
+        description:
+          'Plain text. Leave a blank line between paragraphs. Start a line with "## " for a heading, or "- " for an item in a list.',
+      },
+    } as Field,
+  ],
+})
+
 export const Site: GlobalConfig = {
   slug: 'site',
   label: 'Site settings',
   admin: { group: 'Settings' },
   access: { read: signedIn, update: signedIn },
   versions: { max: 25 },
-  hooks: { afterChange: [({ context }) => revalidateHome(context)] },
+  hooks: { afterChange: [({ context }) => revalidateSite(context)] },
   fields: [
     {
       type: 'tabs',
@@ -20,6 +68,13 @@ export const Site: GlobalConfig = {
           name: 'seo',
           label: 'Search and sharing',
           fields: [
+            {
+              name: 'siteName',
+              type: 'text',
+              required: true,
+              maxLength: 40,
+              admin: { description: 'Used when the page is shared, and after the title of the legal pages.' },
+            },
             { name: 'title', type: 'text', required: true, maxLength: 70 },
             { name: 'description', type: 'textarea', required: true, maxLength: 200 },
           ],
@@ -27,21 +82,45 @@ export const Site: GlobalConfig = {
         {
           label: 'Header and contact',
           fields: [
-            { name: 'headerCta', label: 'Header button', type: 'text', required: true, maxLength: 24 },
-            { name: 'menuCta', label: 'Phone menu button', type: 'text', required: true, maxLength: 32 },
+            links(
+              'nav',
+              'Header links',
+              9,
+              'In the header on a wide screen and in the phone menu. "#about" leads to a section of the home page; from the legal pages it leads back to it.',
+            ),
+            {
+              type: 'row',
+              fields: [
+                { name: 'headerCta', label: 'Header button', type: 'text', required: true, maxLength: 24 },
+                { name: 'menuCta', label: 'Phone menu button', type: 'text', required: true, maxLength: 32 },
+                {
+                  name: 'ctaHref',
+                  label: 'Where both buttons go',
+                  type: 'text',
+                  required: true,
+                  validate: safeHref,
+                },
+              ],
+            },
             {
               name: 'contact',
               type: 'group',
-              admin: { description: 'Shown in the close and the footer.' },
+              admin: { description: 'Shown in the contact section of the home page.' },
               fields: [
                 {
                   type: 'row',
                   fields: [
                     { name: 'email', type: 'email', required: true },
-                    { name: 'phone', type: 'text', admin: { description: 'Optional; hidden when empty.' } },
+                    { name: 'phone', type: 'text', maxLength: 40, admin: { description: 'Optional; hidden when empty.' } },
                   ],
                 },
-                { name: 'location', type: 'text', required: true },
+                {
+                  name: 'location',
+                  label: 'Address',
+                  type: 'textarea',
+                  maxLength: 200,
+                  admin: { rows: 2, description: 'Optional; hidden when empty.' },
+                },
               ],
             },
           ],
@@ -50,9 +129,23 @@ export const Site: GlobalConfig = {
           name: 'footer',
           label: 'Footer',
           fields: [
-            { name: 'legal', type: 'textarea', required: true },
-            { name: 'copyright', type: 'text', required: true },
+            {
+              name: 'tagline',
+              type: 'text',
+              required: true,
+              maxLength: 80,
+              admin: { description: 'Under the logo.' },
+            },
+            links('links', 'Links', 8, 'Beside the logo.'),
+            { name: 'copyright', type: 'text', required: true, maxLength: 80 },
+            links('legalLinks', 'Links after the copyright', 4, 'For example the privacy policy (/privacy) and terms of use (/terms).'),
           ],
+        },
+        {
+          name: 'legal',
+          label: 'Legal pages',
+          description: 'The privacy policy and terms of use, each a page of its own that the footer links to.',
+          fields: [legalPage('privacy', 'Privacy policy', '/privacy'), legalPage('terms', 'Terms of use', '/terms')],
         },
       ],
     },

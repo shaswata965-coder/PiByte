@@ -20,11 +20,10 @@ function Layer({ y, k }: { y: number; k: number }) {
   )
 }
 
-/* "Why PiByte": a stack of model layers with the π growing out of it, the
-   statement in huge serif rising out of a mask, the thesis lighting up
-   word by word as you read down it, and four figures counting up. */
+/* About: a stack of model layers with the π growing out of it, the heading
+   in huge serif rising out of a mask, and the paragraph lighting up word by
+   word as you read down it. */
 export function About({ about }: { about: Home['about'] }) {
-  const stats = about.stats ?? []
   return (
     <section className="about rm-lichen" id="about" aria-labelledby="about-h">
       <div className="wrap about-inner">
@@ -37,23 +36,17 @@ export function About({ about }: { about: Home['about'] }) {
             <g className="ab-leaves"><circle className="ab-leaf" style={v({ '--k': '0' })} cx="62" cy="42" r="4.4" /><circle className="ab-leaf" style={v({ '--k': '1' })} cx="118" cy="42" r="4.4" /><circle className="ab-leaf" style={v({ '--k': '2' })} cx="80" cy="84" r="4.4" /><circle className="ab-leaf" style={v({ '--k': '3' })} cx="108.5" cy="84.5" r="4.4" /></g>
           </svg>
         </div>
+        {about.eyebrow ? (
+          <p className="eyebrow-serif about-eyebrow" data-at-fade="">
+            {about.eyebrow}
+          </p>
+        ) : null}
         <h2 id="about-h" className="t-giant" data-at="crop">
           <SplitWords text={about.heading} crop />
         </h2>
         <p className="t-lead about-text" data-at="" data-lit="">
-          <SplitWords text={about.thesis} />
+          <SplitWords text={about.text} />
         </p>
-        {stats.length ? (
-          <dl className="stats">
-            {stats.map((s, i) => (
-              <div className="stat" data-reveal="" style={v({ '--i': i })} key={s.id ?? i}>
-                <dt>{s.label}</dt>
-                <dd data-count={s.value}>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-        <p className="t-small about-fine">{about.finePrint}</p>
       </div>
     </section>
   )

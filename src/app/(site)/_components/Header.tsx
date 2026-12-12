@@ -1,55 +1,32 @@
-import type { Product, Site } from '@/payload-types'
+import type { Site } from '@/payload-types'
 
+import { to } from '../_lib/links'
 import { Mark } from './Mark'
 
-/* The page's own sections, after the Capabilities menu. The header has
-   room for the ones marked `nav`; the drawer and the footer list them all. */
-export const SECTIONS = [
-  { href: '#about', label: 'Why PiByte', nav: false },
-  { href: '#approach', label: 'Approach', nav: true },
-  { href: '#industries', label: 'Industries', nav: true },
-  { href: '#work', label: 'Work', nav: true },
-  { href: '#research', label: 'Research', nav: true },
-  { href: '#team', label: 'Team', nav: true },
-  { href: '#contact', label: 'Contact', nav: true },
-]
-
-export function Header({ products, site }: { products: Product[]; site: Site }) {
+/* The floating header: the logo, the links from Site settings, the theme
+   switch and the call to action. On a phone the links move into a menu.
+   `onHome` is false on the legal pages, where the links lead back to the
+   home page's sections. */
+export function Header({ site, onHome = true }: { site: Site; onHome?: boolean }) {
+  const nav = site.nav ?? []
+  const cta = to(site.ctaHref, onHome)
   return (
     <div className="hdr-wrap" id="hdr">
       <header className="hdr">
         <div className="hdr-left">
-          <a className="brand" href="#top" aria-label="PiByte, back to top">
+          <a className="brand" href={onHome ? '#top' : '/'} aria-label={`${site.seo.siteName}, ${onHome ? 'back to top' : 'home'}`}>
             <Mark />
             <span className="wordmark">pibyte</span>
           </a>
-          <a className="btn btn-solid btn-sm hdr-cta-m" href="#contact">
+          <a className="btn btn-solid btn-sm hdr-cta-m" href={cta}>
             {site.headerCta}
           </a>
         </div>
 
         <nav className="hdr-nav" aria-label="Main">
-          <button className="nav-btn" type="button" popoverTarget="pop-products">
-            Capabilities
-            <svg viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M3 4.5 6 7.5 9 4.5" />
-            </svg>
-          </button>
-          <div className="pop" id="pop-products" popover="auto">
-            <ul className="pop-list" role="list">
-              {products.map((p) => (
-                <li key={p.id}>
-                  <a href={`#${p.slug}`}>
-                    <b>{p.title}</b>
-                    <span>{p.navBlurb}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          {SECTIONS.filter((s) => s.nav).map((s) => (
-            <a className="nav-link" href={s.href} key={s.href}>
-              {s.label}
+          {nav.map((l) => (
+            <a className="nav-link" href={to(l.href, onHome)} key={l.id ?? l.href}>
+              {l.label}
             </a>
           ))}
         </nav>
@@ -64,7 +41,7 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
               <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
             </svg>
           </button>
-          <a className="btn btn-solid btn-sm hdr-cta" href="#contact">
+          <a className="btn btn-solid btn-sm hdr-cta" href={cta}>
             {site.headerCta}
           </a>
           <button className="icon-btn hdr-menu" type="button" popoverTarget="drawer" aria-label="Menu">
@@ -77,23 +54,14 @@ export function Header({ products, site }: { products: Product[]; site: Site }) 
 
       <div className="drawer" id="drawer" popover="auto">
         <nav aria-label="Menu">
-          <p className="drawer-h">Capabilities</p>
           <ul role="list">
-            {products.map((p) => (
-              <li key={p.id}>
-                <a href={`#${p.slug}`}>{p.title}</a>
+            {nav.map((l) => (
+              <li key={l.id ?? l.href}>
+                <a href={to(l.href, onHome)}>{l.label}</a>
               </li>
             ))}
           </ul>
-          <p className="drawer-h">PiByte</p>
-          <ul role="list">
-            {SECTIONS.map((s) => (
-              <li key={s.href}>
-                <a href={s.href}>{s.label}</a>
-              </li>
-            ))}
-          </ul>
-          <a className="btn btn-solid" href="#contact">
+          <a className="btn btn-solid" href={cta}>
             {site.menuCta}
           </a>
         </nav>

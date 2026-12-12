@@ -45,78 +45,39 @@ function Loop({ names }: { names: string[] }) {
         )
       })}
       <g className="ap-core">
-        <path transform={`translate(${C - 26} ${C - 44}) scale(2.2)`} d={MARK_PATH} />
-        <text x={C} y={C + 30} textAnchor="middle">
-          every release
-        </text>
-        <text x={C} y={C + 48} textAnchor="middle">
-          re-evaluated
-        </text>
+        <path transform={`translate(${C - 26} ${C - 26}) scale(2.2)`} d={MARK_PATH} />
       </g>
     </svg>
   )
 }
 
-/* How we work: the lifecycle loop and its steps, the toolkit, and the four
-   ways an engagement starts. */
-export function Approach({ approach: a }: { approach?: Home['approach'] | null }) {
-  if (!a?.heading) return null
+/* How we work: the steps of an engagement as a ring with a light going
+   round it, and the same steps listed beside it. Three or more draw the
+   ring; fewer are simply listed. */
+export function Approach({ approach: a }: { approach: Home['approach'] }) {
   const steps = a.steps ?? []
-  const toolkit = a.toolkit ?? []
-  const engagements = a.engagements ?? []
+  if (!steps.length) return null
+  const ring = steps.length >= 3
   return (
-    <section className="approach rm-spruce" id="approach" aria-labelledby="approach-h" style={v({ '--n': steps.length || 1 })}>
+    <section className="approach rm-spruce" id="approach" aria-labelledby="approach-h" style={v({ '--n': steps.length })}>
       <div className="wrap">
         <SectionHead id="approach-h" eyebrow={a.eyebrow} heading={a.heading} intro={a.intro} />
-
-        {steps.length ? (
-          <div className="ap-loop">
+        <div className={ring ? 'ap-loop' : 'ap-loop ap-plain'}>
+          {ring ? (
             <div className="ap-ring-wrap" data-icon-fade="">
               <Loop names={steps.map((s) => s.name)} />
             </div>
-            <ol className="ap-steps" role="list">
-              {steps.map((s, i) => (
-                <li className="ap-step" data-reveal="" style={v({ '--i': i })} key={s.id ?? i}>
-                  <span className="ap-num">{pad(i + 1)}</span>
-                  <b className="ap-name">{s.name}</b>
-                  <span className="ap-text">{s.text}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
-
-        {toolkit.length ? (
-          <div className="ap-kit">
-            <h3 className="sub-h">{a.toolkitHeading}</h3>
-            <ul className="kit" role="list" data-reveal="">
-              {toolkit.map((t, i) => (
-                <li style={v({ '--i': i })} key={t.id ?? i}>
-                  {t.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {engagements.length ? (
-          <div className="ap-eng">
-            <h3 className="sub-h">{a.engagementsHeading}</h3>
-            <ol className="engs" role="list">
-              {engagements.map((e, i) => (
-                <li className="eng" data-reveal="" style={v({ '--i': i })} key={e.id ?? i}>
-                  <span className="eng-top">
-                    <span className="eng-num">{pad(i + 1)}</span>
-                    <span className="eng-dur">{e.duration}</span>
-                  </span>
-                  <h4 className="eng-name">{e.name}</h4>
-                  <p className="eng-text">{e.text}</p>
-                  <p className="eng-del">{e.deliverables}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
+          ) : null}
+          <ol className="ap-steps" role="list">
+            {steps.map((s, i) => (
+              <li className="ap-step" data-reveal="" style={v({ '--i': i })} key={s.id ?? i}>
+                <span className="ap-num">{pad(i + 1)}</span>
+                <b className="ap-name">{s.name}</b>
+                <span className="ap-text">{s.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
       <MotionButton />
     </section>

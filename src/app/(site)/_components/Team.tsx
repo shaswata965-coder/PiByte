@@ -16,7 +16,9 @@ function initials(name: string) {
 
 /* The team: a headline that rises word by word, then one card per person,
    rising in one after another. Monograms rather than portraits. */
-export function Team({ team }: { team: Home['team'] }) {
+export function Team({ team }: { team?: Home['team'] | null }) {
+  const members = team?.members ?? []
+  if (!team?.heading || !members.length) return null
   return (
     <section className="team rm-lichen" id="team" aria-labelledby="team-h">
       <div className="wrap">
@@ -29,7 +31,7 @@ export function Team({ team }: { team: Home['team'] }) {
           </p>
         </div>
         <ul className="team-grid" role="list">
-          {(team.members ?? []).map((m, i) => (
+          {members.map((m, i) => (
             <li className="member" data-reveal="" style={v({ '--i': i })} key={m.id ?? m.name}>
               <span className="member-mono" aria-hidden="true">
                 {initials(m.name)}

@@ -2,7 +2,7 @@
   "name": "pibyte-site",
   "version": "0.1.0",
   "private": true,
-  "description": "The PiByte website on Next.js, with a Payload admin panel at /admin.",
+  "description": "The Pibyte website on Next.js, with a Payload admin panel at /admin.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

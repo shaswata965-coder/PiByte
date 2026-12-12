@@ -1,54 +1,46 @@
-import type { Product, Site } from '@/payload-types'
+import type { Site } from '@/payload-types'
 
-import { SECTIONS } from './Header'
+import { to } from '../_lib/links'
 import { Mark } from './Mark'
 
-export function Footer({ products, site }: { products: Product[]; site: Site }) {
-  const { email, phone, location } = site.contact
+/* The footer: the logo and its line, the links, then the copyright and the
+   legal links. All of it from Site settings → Footer. */
+export function Footer({ site, onHome = true }: { site: Site; onHome?: boolean }) {
+  const { tagline, links, copyright, legalLinks } = site.footer
   return (
     <footer className="foot rm-lichen">
       <div className="wrap">
         <div className="foot-top">
-          <a className="brand" href="#top" aria-label="PiByte, back to top">
-            <Mark />
-            <span className="wordmark">pibyte</span>
-          </a>
-          <nav className="foot-cols" aria-label="Footer">
-            <div>
-              <h3>Capabilities</h3>
-              <ul role="list">
-                {products.map((p) => (
-                  <li key={p.id}>
-                    <a href={`#${p.slug}`}>{p.title}</a>
+          <div className="foot-brand">
+            <a className="brand" href={onHome ? '#top' : '/'} aria-label={`${site.seo.siteName}, ${onHome ? 'back to top' : 'home'}`}>
+              <Mark />
+              <span className="wordmark">pibyte</span>
+            </a>
+            <p className="foot-tagline">{tagline}</p>
+          </div>
+          {links?.length ? (
+            <nav aria-label="Footer">
+              <ul className="foot-links" role="list">
+                {links.map((l) => (
+                  <li key={l.id ?? l.href}>
+                    <a href={to(l.href, onHome)}>{l.label}</a>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <h3>Company</h3>
-              <ul role="list">
-                {SECTIONS.map((s) => (
-                  <li key={s.href}>
-                    <a href={s.href}>{s.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3>Reach us</h3>
-              <ul role="list">
-                <li>
-                  <a href={`mailto:${email}`}>{email}</a>
-                </li>
-                {phone ? <li>{phone}</li> : null}
-                <li>{location}</li>
-              </ul>
-            </div>
-          </nav>
+            </nav>
+          ) : null}
         </div>
         <div className="foot-legal">
-          <p>{site.footer.legal}</p>
-          <p>{site.footer.copyright}</p>
+          <p>{copyright}</p>
+          {legalLinks?.length ? (
+            <ul className="foot-legal-links" role="list">
+              {legalLinks.map((l) => (
+                <li key={l.id ?? l.href}>
+                  <a href={to(l.href, onHome)}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </div>
     </footer>

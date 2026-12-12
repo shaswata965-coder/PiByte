@@ -10,20 +10,19 @@
        if storage is allowed)
      · headline entrances: words rise half an em and fade in as a headline
        comes into view (the big serif lines rise out of a mask); the copy
-       around it fades in after; the product pictures rise into place
+       around it fades in after; cards rise in one after another
      · the header's swap from wordmark to call to action on a phone, once
        the opener has scrolled away
      · closing the menus after a link is chosen
      · pausing the loops of any section that is off screen, and starting
        them from the top when it comes back
      · every entrance replays each time its section comes back into view
-     · small things: a reading-progress hairline on the header, the thesis
-       lighting up as you read it, depth under the pointer, and figures
-       counting up as they arrive
+     · small things: a reading-progress hairline on the header, and the
+       about paragraph lighting up as you read it
 
    What changed in the port: headlines arrive already split into words
-   (<SplitWords />), so this only arms them; the opener's form, the copy
-   button and the turning last line of the close are React components; and
+   (<SplitWords />), so this only arms them; the contact form is a React
+   component; and
    everything set up here is released by the function it returns, because
    React mounts effects twice in development.
    ========================================================================== */
@@ -62,7 +61,11 @@ export function initSite() {
         addEventListener(t, skip, { once: true, passive: true, signal: ac.signal });
       });
     }, 250);
-  } else introOver = true;
+  } else {
+    /* No opening on this page (the legal pages), or none to play. */
+    introOver = true;
+    root.classList.remove('intro-on');
+  }
 
   /* ---- theme ------------------------------------------------------------ */
   var themeBtn = document.getElementById('themeBtn');
@@ -82,7 +85,7 @@ export function initSite() {
   syncTheme();
 
   /* ---- pause ------------------------------------------------------------
-     One choice for the whole page. scenes.js and <Endings /> read it too. */
+     One choice for the whole page. scenes.js reads it too. */
   var motionBtns = document.querySelectorAll('[data-motion-toggle]');
   function isPaused() { return root.getAttribute('data-motion') === 'paused'; }
   function syncMotion() {
@@ -99,7 +102,7 @@ export function initSite() {
   /* ---- sections off screen stop their loops; coming back starts them over
      A section's CSS loops freeze while it is away. When it returns they are
      rewound to their first frame, so each visit opens on the whole sequence
-     (the score counting up, the forecast drawing itself) rather than on
+     (the light setting off round the ring from the first step) rather than on
      whatever moment the loop was paused at. */
   function rewind(section) {
     if (!section.getAnimations || typeof CSSAnimation === 'undefined') return;
@@ -117,7 +120,7 @@ export function initSite() {
         else s.setAttribute('data-offscreen', '');
       });
     }, { rootMargin: '60px 0px' }));
-    document.querySelectorAll('.ph, .final, .research, .about, .approach, .proof').forEach(function (s) {
+    document.querySelectorAll('.ph, .contact-sec, .research, .about, .approach').forEach(function (s) {
       s.setAttribute('data-offscreen', '');
       away.observe(s);
     });
@@ -168,23 +171,6 @@ export function initSite() {
     }, sig);
   });
 
-  /* ---- depth under the pointer --------------------------------------------
-     On a wide screen with a mouse, the floating parts of each picture shift a
-     few pixels against the pointer, and the evaluation card tilts toward it. */
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.ph:not(.ph-first)').forEach(function (s) {
-      var raf = 0, x = 0, y = 0;
-      function apply() { raf = 0; s.style.setProperty('--px', x.toFixed(3)); s.style.setProperty('--py', y.toFixed(3)); }
-      s.addEventListener('pointermove', function (ev) {
-        var r = s.getBoundingClientRect();
-        x = (ev.clientX - r.left) / r.width * 2 - 1;
-        y = (ev.clientY - r.top) / r.height * 2 - 1;
-        if (!raf) raf = requestAnimationFrame(apply);
-      }, sig);
-      s.addEventListener('pointerleave', function () { x = 0; y = 0; if (!raf) raf = requestAnimationFrame(apply); }, sig);
-    });
-  }
-
   function teardown() {
     ac.abort();
     observers.forEach(function (o) { o.disconnect(); });
@@ -221,7 +207,7 @@ export function initSite() {
   /* Copy that follows its headline waits for it; copy before it (an
      eyebrow) goes first. */
   fades.forEach(function (el) {
-    var box = el.closest('.ph-copy, .final-inner, .research-card, .team-head, .sec-head, .wq');
+    var box = el.closest('.ph-copy, .contact-copy, .research-card, .careers-card, .team-head, .sec-head');
     var head = box && box.querySelector('[data-at]');
     var delay = 0;
     if (head && (head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) {
@@ -261,54 +247,6 @@ export function initSite() {
   /* Nothing enters until the opening has handed over. */
   afterIntro(function () {
     heads.concat(fades, reveals).forEach(function (el) { inView.observe(el); outView.observe(el); });
-  });
-
-  /* Figures count up from zero as they arrive ("3B", "−87%", "$0.40",
-     "180 ms": the number in the middle counts, what is around it stays),
-     and go back to zero once they have gone, to count again next time. */
-  var counts = Array.prototype.slice.call(document.querySelectorAll('[data-count]')).map(function (el) {
-    /* The value is in the attribute as well as the text, so a second run
-       (React mounts effects twice in development) still knows the target. */
-    var m = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec((el.getAttribute('data-count') || el.textContent).trim());
-    if (!m) return null;
-    var dec = (m[2].split('.')[1] || '').length;
-    var fmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[2].indexOf(',') > -1 });
-    return { el: el, pre: m[1], to: parseFloat(m[2].replace(/,/g, '')), post: m[3], fmt: fmt, raf: 0 };
-  }).filter(Boolean);
-  function show(c, n) { c.el.textContent = c.pre + c.fmt.format(n) + c.post; }
-  function count(c) {
-    var t0 = performance.now(), dur = 1400;
-    cancelAnimationFrame(c.raf);
-    (function tick(now) {
-      var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
-      show(c, c.to * e);
-      if (t < 1) c.raf = requestAnimationFrame(tick);   /* at most 1.4 s; harmless after teardown */
-    })(t0);
-  }
-  if (counts.length) {
-    counts.forEach(function (c) { if (c.to > 0) show(c, 0); });
-    var countIn = watch(new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var c = counts.filter(function (k) { return k.el === e.target; })[0];
-        if (!c || c.to === 0) return;
-        if (e.isIntersecting) count(c); else { cancelAnimationFrame(c.raf); show(c, 0); }
-      });
-    }, { rootMargin: '0px 0px -10% 0px' }));
-    afterIntro(function () { counts.forEach(function (c) { countIn.observe(c.el); }); });
-  }
-
-  /* The product pictures rise into place as their section arrives, and sink
-     back out of sight once it has gone, so they rise again next time. */
-  var stages = Array.prototype.slice.call(document.querySelectorAll('.ph:not(.ph-first)'));
-  stages.forEach(function (s) { s.setAttribute('data-stage-ready', ''); });
-  var stageIn = watch(new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('is-live'); });
-  }, { rootMargin: '0px 0px -18% 0px' }));
-  var stageOut = watch(new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (!e.isIntersecting) e.target.classList.remove('is-live'); });
-  }));
-  afterIntro(function () {
-    stages.forEach(function (s) { stageIn.observe(s); stageOut.observe(s); });
   });
 
   var lit = document.querySelector('[data-lit]');

@@ -1,10 +1,12 @@
-import type { ArrayField, Field, GlobalConfig, NamedTab } from 'payload'
+import type { ArrayField, Field, GlobalConfig, GroupField, NamedTab } from 'payload'
 
 import { signedIn } from '../access'
-import { revalidateHome } from '../revalidate'
+import { ICONS } from '../icons'
+import { revalidateSite } from '../revalidate'
 import { safeHref } from '../validate'
 
-/* Short helpers for the new tabs' repeated shapes. */
+/* Short helpers for the tabs' repeated shapes. Every word the home page
+   shows is one of these fields. */
 type Extra = { label?: string; admin?: { description?: string } }
 const text = (name: string, maxLength: number, extra: Extra = {}): Field => ({
   name,
@@ -20,152 +22,316 @@ const area = (name: string, maxLength: number, extra: Extra = {}): Field => ({
   maxLength,
   ...extra,
 })
-const metrics = (maxRows: number): ArrayField => ({
-  name: 'metrics',
-  type: 'array',
-  maxRows,
-  fields: [{ type: 'row', fields: [text('value', 12), text('label', 60)] }],
+const optional = (field: Field): Field => {
+  const f = field as Field & { required?: boolean; admin?: { description?: string } }
+  return {
+    ...f,
+    required: false,
+    admin: { ...f.admin, description: [f.admin?.description, 'Optional; hidden when empty.'].filter(Boolean).join(' ') },
+  } as Field
+}
+const href = (name = 'href', required = true, description = '#section, /path, https://… or mailto:…'): Field => ({
+  name,
+  label: 'Link',
+  type: 'text',
+  required,
+  validate: (v: unknown) => (required || v ? safeHref(v) : true),
+  admin: { description },
+})
+const icon = (description: string): Field => ({
+  name: 'icon',
+  type: 'select',
+  options: [...ICONS],
+  admin: { description },
 })
 
-/* How an engagement runs: the lifecycle loop, the toolkit, and the four
-   ways to start. A dark room after the capability sections. */
-const APPROACH: NamedTab = {
-  name: 'approach',
-  label: 'Approach',
-  description: 'After the capability sections: the lifecycle loop, the toolkit and the kinds of engagement.',
+/* A section's head: an eyebrow in italic serif, the headline, and an
+   optional line under it. */
+const head = (heading: number, eyebrow = true, intro = 0): Field[] => [
+  ...(eyebrow ? [optional(text('eyebrow', 40, { admin: { description: 'The small italic line above the headline.' } }))] : []),
+  area('heading', heading, { admin: { description: 'Rises in word by word.' } }),
+  ...(intro ? [optional(area('intro', intro, { admin: { description: 'A line under the headline.' } }))] : []),
+]
+
+const buttons: ArrayField = {
+  name: 'buttons',
+  type: 'array',
+  maxRows: 2,
+  labels: { singular: 'Button', plural: 'Buttons' },
   fields: [
-    text('eyebrow', 40),
-    area('heading', 90, { admin: { description: 'Rises in word by word.' } }),
-    area('intro', 280),
     {
-      name: 'steps',
-      type: 'array',
-      minRows: 3,
-      maxRows: 10,
-      admin: { description: 'The lifecycle, in order. A light travels round them and each lights as it passes.' },
-      fields: [{ type: 'row', fields: [text('name', 16), area('text', 130)] }],
-    },
-    text('toolkitHeading', 48),
-    {
-      name: 'toolkit',
-      type: 'array',
-      maxRows: 24,
-      admin: { description: 'Techniques, set as small tags.' },
-      fields: [text('name', 40)],
-    },
-    text('engagementsHeading', 60),
-    {
-      name: 'engagements',
-      type: 'array',
-      maxRows: 4,
+      type: 'row',
       fields: [
-        { type: 'row', fields: [text('name', 32), text('duration', 20, { admin: { description: '"6–8 weeks".' } })] },
-        area('text', 180),
-        text('deliverables', 90, { admin: { description: 'What the client receives, separated by " · ".' } }),
+        text('label', 32),
+        href(),
+        {
+          name: 'style',
+          type: 'select',
+          required: true,
+          defaultValue: 'solid',
+          options: [
+            { label: 'Solid', value: 'solid' },
+            { label: 'Outline', value: 'ghost' },
+          ],
+        },
       ],
     },
   ],
 }
 
-/* Industries as tabs: a short name on the tab, the full name, a line, and
-   example use cases. */
+const HERO: NamedTab = {
+  name: 'hero',
+  label: 'Opener',
+  description: 'The first screen, over the growing routing tree.',
+  fields: [
+    text('introLine', 48, {
+      label: 'Opening line',
+      admin: { description: 'Beside the logo in the opening animation, before the page appears.' },
+    }),
+    optional(text('eyebrow', 48, { admin: { description: 'A small italic line above the headline.' } })),
+    area('headline', 90, { admin: { description: 'Beyond about 90 characters it wraps past four lines on a phone.' } }),
+    area('text', 240, { admin: { description: 'The paragraph under the headline.' } }),
+    { ...buttons, admin: { description: 'One or two, under the paragraph.' } },
+  ],
+}
+
+const ABOUT: NamedTab = {
+  name: 'about',
+  label: 'About',
+  description: 'Who you are: a heading set huge, and a paragraph that lights up as a visitor reads down it. The header’s "About" link leads here (#about).',
+  fields: [
+    optional(text('eyebrow', 40, { admin: { description: 'The small italic line above the heading.' } })),
+    text('heading', 48, { admin: { description: 'Set in very large serif.' } }),
+    area('text', 600, { admin: { description: 'Lights up word by word as a visitor reads down it.' } }),
+  ],
+}
+
+const SERVICES: NamedTab = {
+  name: 'services',
+  label: 'Services',
+  description: 'A card per service. Their names are also the choices under "Service of interest" in the contact form. The header’s "Services" link leads here (#services).',
+  fields: [
+    ...head(90, true, 240),
+    {
+      name: 'items',
+      label: 'Services',
+      type: 'array',
+      /* Payload checks minRows only on a required list. */
+      required: true,
+      minRows: 1,
+      maxRows: 9,
+      labels: { singular: 'Service', plural: 'Services' },
+      admin: { description: 'In this order: three to a row on a wide screen.' },
+      fields: [
+        { type: 'row', fields: [text('name', 48), icon('The drawing at the top of the card.')] },
+        area('text', 160),
+      ],
+    },
+  ],
+}
+
+const WHY: NamedTab = {
+  name: 'why',
+  label: 'Why us',
+  description: 'Reasons to choose you, numbered, each drawing its rule as it arrives.',
+  fields: [
+    ...head(90, true, 240),
+    {
+      name: 'items',
+      label: 'Reasons',
+      type: 'array',
+      maxRows: 8,
+      labels: { singular: 'Reason', plural: 'Reasons' },
+      admin: { description: 'Leave empty to hide the section.' },
+      fields: [{ type: 'row', fields: [text('name', 40), area('text', 140)] }],
+    },
+  ],
+}
+
 const INDUSTRIES: NamedTab = {
   name: 'industries',
   label: 'Industries',
+  description: 'The industries you serve, one tile each. The header’s "Industries" link leads here (#industries).',
   fields: [
-    text('eyebrow', 40),
-    area('heading', 90),
-    area('intro', 240),
+    ...head(90, true, 240),
     {
       name: 'items',
+      label: 'Industries',
       type: 'array',
-      minRows: 1,
-      maxRows: 6,
+      maxRows: 12,
+      labels: { singular: 'Industry', plural: 'Industries' },
+      admin: { description: 'Leave empty to hide the section.' },
+      fields: [text('name', 48)],
+    },
+  ],
+}
+
+const APPROACH: NamedTab = {
+  name: 'approach',
+  label: 'How we work',
+  description: 'The steps of an engagement, drawn as a ring with a light going round it; each step lights as it passes.',
+  fields: [
+    ...head(90, true, 280),
+    {
+      name: 'steps',
+      type: 'array',
+      maxRows: 10,
+      admin: { description: 'In order. Three or more draw the ring; leave empty to hide the section.' },
+      fields: [{ type: 'row', fields: [text('name', 16), area('text', 130)] }],
+    },
+  ],
+}
+
+const ENGAGEMENTS: NamedTab = {
+  name: 'engagements',
+  label: 'Engagement models',
+  description: 'Ways to work with you, as cards. The section stays off the page until there is at least one.',
+  fields: [
+    ...head(90, true, 240),
+    {
+      name: 'items',
+      label: 'Engagement models',
+      type: 'array',
+      maxRows: 4,
+      labels: { singular: 'Engagement model', plural: 'Engagement models' },
       fields: [
-        { type: 'row', fields: [text('tab', 22, { admin: { description: 'On the tab.' } }), text('name', 60)] },
-        area('summary', 180),
-        {
-          name: 'useCases',
-          label: 'Use cases',
-          type: 'array',
-          minRows: 1,
-          maxRows: 5,
-          fields: [text('text', 110)],
-        },
-        { ...metrics(1), label: 'Figure', admin: { description: 'Optional: one figure beside the use cases.' } },
+        { type: 'row', fields: [text('name', 40), optional(text('duration', 20, { admin: { description: 'For example "6–8 weeks".' } }))] },
+        area('text', 220),
+        optional(text('deliverables', 90, { admin: { description: 'What the client receives, separated by " · ".' } })),
       ],
     },
   ],
 }
 
-/* Case studies and a quote. */
 const WORK: NamedTab = {
   name: 'work',
-  label: 'Selected work',
-  description: 'Case studies with their figures, and one quote.',
+  label: 'Our work',
+  description: 'A card per piece of work.',
   fields: [
-    text('eyebrow', 40),
-    area('heading', 90),
-    area('intro', 240),
+    ...head(90, true, 240),
     {
-      name: 'cases',
+      name: 'items',
+      label: 'Work',
       type: 'array',
-      minRows: 1,
-      maxRows: 4,
+      maxRows: 6,
+      labels: { singular: 'Piece of work', plural: 'Work' },
+      admin: { description: 'Leave empty to hide the section.' },
       fields: [
-        { type: 'row', fields: [text('client', 40), text('industry', 40)] },
-        area('title', 90),
-        area('summary', 280),
-        { ...metrics(3), minRows: 1 },
-      ],
-    },
-    {
-      name: 'quote',
-      type: 'group',
-      fields: [
-        area('text', 280),
-        { type: 'row', fields: [text('name', 48), text('role', 90)] },
+        { type: 'row', fields: [text('name', 48), icon('Optional: a drawing on the card.')] },
+        area('text', 180),
       ],
     },
   ],
 }
 
-/* After the applied-research card: research areas and notes. */
-const INSIGHTS: NamedTab = {
-  name: 'insights',
-  label: 'Research notes',
-  description: 'After the applied-research card: the research areas, then notes.',
+const RESEARCH: NamedTab = {
+  name: 'research',
+  label: 'Research',
+  description: 'The research card: a word in large italic serif beside a small network, a headline, and the research areas. The header’s "Research" link leads here (#research).',
   fields: [
-    area('areasHeading', 90),
+    text('label', 24, { admin: { description: 'In large italic serif beside the network: "Research".' } }),
+    area('heading', 120, { admin: { description: 'Rises in word by word.' } }),
     {
       name: 'areas',
       type: 'array',
-      maxRows: 8,
-      fields: [{ type: 'row', fields: [text('name', 32), area('text', 160)] }],
+      maxRows: 10,
+      admin: { description: 'Set as tags under the headline.' },
+      fields: [text('name', 40)],
     },
-    text('notesHeading', 60),
+  ],
+}
+
+const TEAM: NamedTab = {
+  name: 'team',
+  label: 'Team',
+  description: 'After Research. Leave the list of people empty to hide the section.',
+  fields: [
+    text('heading', 64),
+    area('intro', 220),
     {
-      name: 'notes',
+      name: 'members',
       type: 'array',
-      maxRows: 4,
+      maxRows: 12,
+      admin: { description: 'Shown with their initials, in this order.' },
       fields: [
-        area('title', 100),
         {
           type: 'row',
           fields: [
-            text('tag', 32),
-            text('date', 20, { admin: { description: '"Nov 2026".' } }),
-            text('readTime', 12, { label: 'Read time', admin: { description: '"8 min".' } }),
+            text('name', 48),
+            { name: 'role', type: 'text', maxLength: 48, admin: { description: 'Optional.' } },
           ],
         },
-        area('summary', 220),
-        {
-          name: 'href',
-          label: 'Link',
-          type: 'text',
-          validate: (v: unknown) => (v ? safeHref(v) : true),
-          admin: { description: 'Optional. Without one the note is shown but not linked.' },
-        },
+        area('focus', 160, { label: 'Research areas' }),
+      ],
+    },
+  ],
+}
+
+const CAREERS: NamedTab = {
+  name: 'careers',
+  label: 'Careers',
+  description: 'The header’s "Careers" link leads here (#careers).',
+  fields: [
+    ...head(90),
+    area('text', 280),
+    {
+      type: 'row',
+      fields: [
+        text('buttonLabel', 32, { label: 'Button' }),
+        href(
+          'buttonHref',
+          false,
+          'Where the button goes: a jobs page, a document… (#section, /path, https://… or mailto:…). Leave empty to start an email to the contact address.',
+        ),
+      ],
+    },
+  ],
+}
+
+const FORM: GroupField = {
+  name: 'form',
+  type: 'group',
+  admin: { description: 'The form’s words. Each enquiry is saved under Enquiries in this admin.' },
+  fields: [
+    {
+      type: 'row',
+      fields: [text('name', 40, { label: 'Name label' }), text('email', 40, { label: 'Email label' }), text('company', 40, { label: 'Company label' })],
+    },
+    {
+      type: 'row',
+      fields: [
+        text('phone', 40, { label: 'Phone label' }),
+        text('service', 40, { label: 'Service label', admin: { description: 'Its choices are the names under Services.' } }),
+        text('servicePrompt', 40, { label: 'Before a service is chosen' }),
+      ],
+    },
+    { type: 'row', fields: [text('message', 40, { label: 'Message label' }), text('submit', 24, { label: 'Button' })] },
+    area('thanks', 200, { label: 'After it is sent' }),
+    area('invalid', 200, {
+      label: 'If something is missing',
+      admin: { description: 'Name, a valid work email and a message are needed; the rest is optional.' },
+    }),
+    area('error', 200, {
+      label: 'If it could not be sent',
+      admin: { description: 'When the server can’t be reached, or one visitor sends too many in an hour.' },
+    }),
+  ],
+}
+
+const CONTACT: NamedTab = {
+  name: 'contact',
+  label: 'Contact',
+  description: 'The contact section and its form. The email, phone and address themselves are in Site settings. The header’s "Contact" link and "Talk to us" lead here (#contact).',
+  fields: [
+    ...head(90),
+    area('text', 240),
+    FORM,
+    {
+      type: 'row',
+      fields: [
+        text('emailLabel', 24, { label: 'Label for the email' }),
+        text('phoneLabel', 24, { label: 'Label for the phone' }),
+        text('addressLabel', 24, { label: 'Label for the address' }),
       ],
     },
   ],
@@ -177,198 +343,11 @@ export const Home: GlobalConfig = {
   label: 'Home page',
   access: { read: signedIn, update: signedIn },
   versions: { max: 25 },
-  hooks: { afterChange: [({ context }) => revalidateHome(context)] },
+  hooks: { afterChange: [({ context }) => revalidateSite(context)] },
   fields: [
     {
       type: 'tabs',
-      tabs: [
-        {
-          name: 'hero',
-          label: 'Opener',
-          description: 'The first screen, over the growing routing tree.',
-          fields: [
-            { name: 'eyebrow', type: 'text', required: true, maxLength: 48 },
-            {
-              name: 'headline',
-              type: 'textarea',
-              required: true,
-              maxLength: 90,
-              admin: { description: 'Beyond about 90 characters it wraps past four lines on a phone.' },
-            },
-            {
-              type: 'row',
-              fields: [
-                { name: 'emailPlaceholder', label: 'Email field hint', type: 'text', required: true },
-                { name: 'buttonLabel', label: 'Button', type: 'text', required: true, maxLength: 24 },
-              ],
-            },
-            { name: 'finePrint', type: 'textarea', required: true, maxLength: 220 },
-            {
-              name: 'thanksMessage',
-              label: 'After a valid email',
-              type: 'textarea',
-              required: true,
-              admin: { description: 'The address is saved under Enquiries in this admin.' },
-            },
-            { name: 'invalidMessage', label: 'After an invalid email', type: 'text', required: true },
-            {
-              name: 'errorMessage',
-              label: 'If it could not be saved',
-              type: 'text',
-              required: true,
-              admin: { description: 'Shown when the server is unreachable, or one visitor sends too many in an hour.' },
-            },
-          ],
-        },
-        {
-          name: 'proof',
-          label: 'Design partners',
-          description: 'The strip of names under the opener. Leave the list empty to hide it.',
-          fields: [
-            { name: 'label', type: 'text', required: true, maxLength: 80 },
-            {
-              name: 'names',
-              type: 'array',
-              maxRows: 12,
-              admin: { description: 'Set as wordmarks that drift slowly across the strip.' },
-              fields: [{ name: 'name', type: 'text', required: true, maxLength: 28 }],
-            },
-          ],
-        },
-        {
-          label: 'Layout',
-          description: 'Which capability sections sit above the "Why PiByte" statement and which below it, in order. Drag to reorder.',
-          fields: [
-            {
-              name: 'productsBeforeAbout',
-              label: 'Before "Why PiByte"',
-              type: 'relationship',
-              relationTo: 'products',
-              hasMany: true,
-            },
-            {
-              name: 'productsAfterAbout',
-              label: 'After "Why PiByte"',
-              type: 'relationship',
-              relationTo: 'products',
-              hasMany: true,
-            },
-          ],
-        },
-        {
-          name: 'about',
-          label: 'Why PiByte',
-          fields: [
-            {
-              name: 'heading',
-              type: 'text',
-              required: true,
-              maxLength: 48,
-              admin: { description: 'Set huge, and also the line beside the logo in the opening.' },
-            },
-            {
-              name: 'thesis',
-              type: 'textarea',
-              required: true,
-              maxLength: 600,
-              admin: { description: 'Lights up word by word as a visitor reads down it.' },
-            },
-            { name: 'finePrint', type: 'textarea', required: true },
-            {
-              name: 'stats',
-              label: 'Figures',
-              type: 'array',
-              maxRows: 4,
-              admin: { description: 'A row of figures under the statement. Each counts up as it comes into view.' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'value',
-                      type: 'text',
-                      required: true,
-                      maxLength: 10,
-                      admin: { description: 'For example "−90%", "3B", "<200 ms".' },
-                    },
-                    { name: 'label', type: 'text', required: true, maxLength: 70 },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        APPROACH,
-        INDUSTRIES,
-        WORK,
-        {
-          name: 'research',
-          label: 'Applied research',
-          description: 'The card after the capability sections.',
-          fields: [
-            { name: 'name', type: 'text', required: true, maxLength: 24 },
-            { name: 'description', type: 'textarea', required: true, maxLength: 200 },
-            {
-              type: 'row',
-              fields: [
-                { name: 'ctaLabel', label: 'Button', type: 'text', required: true, maxLength: 32 },
-                { name: 'ctaHref', label: 'Link', type: 'text', required: true, validate: safeHref },
-              ],
-            },
-            { name: 'note', type: 'text', required: true },
-          ],
-        },
-        INSIGHTS,
-        {
-          name: 'team',
-          label: 'Team',
-          fields: [
-            { name: 'heading', type: 'text', required: true, maxLength: 64 },
-            { name: 'intro', type: 'textarea', required: true, maxLength: 220 },
-            {
-              name: 'members',
-              type: 'array',
-              minRows: 1,
-              maxRows: 12,
-              admin: { description: 'Shown with their initials, in this order.' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'name', type: 'text', required: true, maxLength: 48 },
-                    { name: 'role', type: 'text', maxLength: 48, admin: { description: 'Optional.' } },
-                  ],
-                },
-                { name: 'focus', label: 'Research areas', type: 'textarea', required: true, maxLength: 160 },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'close',
-          label: 'Close',
-          description: 'The full-height close, over the loss surface.',
-          fields: [
-            {
-              name: 'lead',
-              type: 'text',
-              required: true,
-              maxLength: 48,
-              admin: { description: 'The fixed part of the headline: "The right model for your".' },
-            },
-            {
-              name: 'endings',
-              type: 'array',
-              minRows: 1,
-              maxRows: 8,
-              admin: { description: 'The last word turns over like a drum, through these in order.' },
-              fields: [{ name: 'word', type: 'text', required: true, maxLength: 16 }],
-            },
-            { name: 'sub', type: 'text', required: true, maxLength: 120 },
-            { name: 'ctaLabel', label: 'Button', type: 'text', required: true, maxLength: 32 },
-          ],
-        },
-      ],
+      tabs: [HERO, ABOUT, SERVICES, WHY, INDUSTRIES, APPROACH, ENGAGEMENTS, WORK, RESEARCH, TEAM, CAREERS, CONTACT],
     },
     {
       name: 'contentVersion',

@@ -67,7 +67,6 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    products: Product;
     enquiries: Enquiry;
     users: User;
     'payload-kv': PayloadKv;
@@ -77,7 +76,6 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    products: ProductsSelect<false> | ProductsSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -126,81 +124,23 @@ export interface UserAuthOperations {
   };
 }
 /**
- * The five capabilities. Their pictures are drawn in code; the words, colours and order are yours.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "products".
- */
-export interface Product {
-  id: string;
-  /**
-   * One word, set huge in the product menu: "Models".
-   */
-  name: string;
-  /**
-   * The section's anchor: /#models.
-   */
-  slug: string;
-  /**
-   * The full name, in the header, the phone menu and the footer: "Small Language Models".
-   */
-  title: string;
-  navBlurb: string;
-  /**
-   * Slides in beside the name when a visitor points at it.
-   */
-  menuDescription: string;
-  /**
-   * The section headline. It rises in word by word.
-   */
-  headline: string;
-  /**
-   * Optional. A short paragraph under the headline.
-   */
-  body?: string | null;
-  /**
-   * Optional. Up to three short lines under the paragraph: a label and what it is.
-   */
-  specs?:
-    | {
-        label: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  ctas?:
-    | {
-        label: string;
-        href: string;
-        style: 'solid' | 'ghost';
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * The looping picture behind the section.
-   */
-  picture: 'assistant' | 'evaluation' | 'knowledge' | 'learning' | 'deployment';
-  /**
-   * The section's colours, in light and dark.
-   */
-  room: 'spruce' | 'lichen' | 'petrol' | 'olive' | 'oxblood' | 'dawn' | 'fog' | 'moss' | 'peat';
-  /**
-   * Order in the menus and the footer, lowest first.
-   */
-  menuOrder: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Work emails left in the form on the home page, newest first.
+ * Sent with the contact form on the home page, newest first.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "enquiries".
  */
 export interface Enquiry {
   id: string;
+  name?: string | null;
   email: string;
+  company?: string | null;
+  phone?: string | null;
+  service?: string | null;
+  message?: string | null;
   status: 'new' | 'contacted' | 'closed';
+  /**
+   * Your own notes; the visitor never sees them.
+   */
   notes?: string | null;
   ipHash?: string | null;
   updatedAt: string;
@@ -259,10 +199,6 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
-        relationTo: 'products';
-        value: string | Product;
-      } | null)
-    | ({
         relationTo: 'enquiries';
         value: string | Enquiry;
       } | null)
@@ -314,43 +250,15 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "products_select".
- */
-export interface ProductsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  title?: T;
-  navBlurb?: T;
-  menuDescription?: T;
-  headline?: T;
-  body?: T;
-  specs?:
-    | T
-    | {
-        label?: T;
-        value?: T;
-        id?: T;
-      };
-  ctas?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-        style?: T;
-        id?: T;
-      };
-  picture?: T;
-  room?: T;
-  menuOrder?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "enquiries_select".
  */
 export interface EnquiriesSelect<T extends boolean = true> {
+  name?: T;
   email?: T;
+  company?: T;
+  phone?: T;
+  service?: T;
+  message?: T;
   status?: T;
   notes?: T;
   ipHash?: T;
@@ -429,71 +337,150 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Home {
   id: string;
   hero: {
-    eyebrow: string;
+    /**
+     * Beside the logo in the opening animation, before the page appears.
+     */
+    introLine: string;
+    /**
+     * A small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
     /**
      * Beyond about 90 characters it wraps past four lines on a phone.
      */
     headline: string;
-    emailPlaceholder: string;
-    buttonLabel: string;
-    finePrint: string;
     /**
-     * The address is saved under Enquiries in this admin.
+     * The paragraph under the headline.
      */
-    thanksMessage: string;
-    invalidMessage: string;
+    text: string;
     /**
-     * Shown when the server is unreachable, or one visitor sends too many in an hour.
+     * One or two, under the paragraph.
      */
-    errorMessage: string;
+    buttons?:
+      | {
+          label: string;
+          /**
+           * #section, /path, https://… or mailto:…
+           */
+          href: string;
+          style: 'solid' | 'ghost';
+          id?: string | null;
+        }[]
+      | null;
   };
-  proof: {
-    label: string;
+  about: {
     /**
-     * Set as wordmarks that drift slowly across the strip.
+     * The small italic line above the heading. Optional; hidden when empty.
      */
-    names?:
+    eyebrow?: string | null;
+    /**
+     * Set in very large serif.
+     */
+    heading: string;
+    /**
+     * Lights up word by word as a visitor reads down it.
+     */
+    text: string;
+  };
+  services: {
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
+    /**
+     * Rises in word by word.
+     */
+    heading: string;
+    /**
+     * A line under the headline. Optional; hidden when empty.
+     */
+    intro?: string | null;
+    /**
+     * In this order: three to a row on a wide screen.
+     */
+    items: {
+      name: string;
+      /**
+       * The drawing at the top of the card.
+       */
+      icon?:
+        | (
+            | 'models'
+            | 'recommendation'
+            | 'simulation'
+            | 'mathematics'
+            | 'knowledge'
+            | 'deployment'
+            | 'evaluation'
+            | 'learning'
+          )
+        | null;
+      text: string;
+      id?: string | null;
+    }[];
+  };
+  why: {
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
+    /**
+     * Rises in word by word.
+     */
+    heading: string;
+    /**
+     * A line under the headline. Optional; hidden when empty.
+     */
+    intro?: string | null;
+    /**
+     * Leave empty to hide the section.
+     */
+    items?:
+      | {
+          name: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  industries: {
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
+    /**
+     * Rises in word by word.
+     */
+    heading: string;
+    /**
+     * A line under the headline. Optional; hidden when empty.
+     */
+    intro?: string | null;
+    /**
+     * Leave empty to hide the section.
+     */
+    items?:
       | {
           name: string;
           id?: string | null;
         }[]
       | null;
   };
-  productsBeforeAbout?: (string | Product)[] | null;
-  productsAfterAbout?: (string | Product)[] | null;
-  about: {
-    /**
-     * Set huge, and also the line beside the logo in the opening.
-     */
-    heading: string;
-    /**
-     * Lights up word by word as a visitor reads down it.
-     */
-    thesis: string;
-    finePrint: string;
-    /**
-     * A row of figures under the statement. Each counts up as it comes into view.
-     */
-    stats?:
-      | {
-          /**
-           * For example "−90%", "3B", "<200 ms".
-           */
-          value: string;
-          label: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
   approach: {
-    eyebrow: string;
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
     /**
      * Rises in word by word.
      */
     heading: string;
-    intro: string;
     /**
-     * The lifecycle, in order. A light travels round them and each lights as it passes.
+     * A line under the headline. Optional; hidden when empty.
+     */
+    intro?: string | null;
+    /**
+     * In order. Three or more draw the ring; leave empty to hide the section.
      */
     steps?:
       | {
@@ -502,125 +489,90 @@ export interface Home {
           id?: string | null;
         }[]
       | null;
-    toolkitHeading: string;
-    /**
-     * Techniques, set as small tags.
-     */
-    toolkit?:
-      | {
-          name: string;
-          id?: string | null;
-        }[]
-      | null;
-    engagementsHeading: string;
-    engagements?:
-      | {
-          name: string;
-          /**
-           * "6–8 weeks".
-           */
-          duration: string;
-          text: string;
-          /**
-           * What the client receives, separated by " · ".
-           */
-          deliverables: string;
-          id?: string | null;
-        }[]
-      | null;
   };
-  industries: {
-    eyebrow: string;
+  engagements: {
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
+    /**
+     * Rises in word by word.
+     */
     heading: string;
-    intro: string;
+    /**
+     * A line under the headline. Optional; hidden when empty.
+     */
+    intro?: string | null;
     items?:
       | {
-          /**
-           * On the tab.
-           */
-          tab: string;
           name: string;
-          summary: string;
-          useCases?:
-            | {
-                text: string;
-                id?: string | null;
-              }[]
-            | null;
           /**
-           * Optional: one figure beside the use cases.
+           * For example "6–8 weeks". Optional; hidden when empty.
            */
-          metrics?:
-            | {
-                value: string;
-                label: string;
-                id?: string | null;
-              }[]
-            | null;
+          duration?: string | null;
+          text: string;
+          /**
+           * What the client receives, separated by " · ". Optional; hidden when empty.
+           */
+          deliverables?: string | null;
           id?: string | null;
         }[]
       | null;
   };
   work: {
-    eyebrow: string;
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
+    /**
+     * Rises in word by word.
+     */
     heading: string;
-    intro: string;
-    cases?:
-      | {
-          client: string;
-          industry: string;
-          title: string;
-          summary: string;
-          metrics?:
-            | {
-                value: string;
-                label: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-    quote: {
-      text: string;
-      name: string;
-      role: string;
-    };
-  };
-  research: {
-    name: string;
-    description: string;
-    ctaLabel: string;
-    ctaHref: string;
-    note: string;
-  };
-  insights: {
-    areasHeading: string;
-    areas?:
+    /**
+     * A line under the headline. Optional; hidden when empty.
+     */
+    intro?: string | null;
+    /**
+     * Leave empty to hide the section.
+     */
+    items?:
       | {
           name: string;
+          /**
+           * Optional: a drawing on the card.
+           */
+          icon?:
+            | (
+                | 'models'
+                | 'recommendation'
+                | 'simulation'
+                | 'mathematics'
+                | 'knowledge'
+                | 'deployment'
+                | 'evaluation'
+                | 'learning'
+              )
+            | null;
           text: string;
           id?: string | null;
         }[]
       | null;
-    notesHeading: string;
-    notes?:
+  };
+  research: {
+    /**
+     * In large italic serif beside the network: "Research".
+     */
+    label: string;
+    /**
+     * Rises in word by word.
+     */
+    heading: string;
+    /**
+     * Set as tags under the headline.
+     */
+    areas?:
       | {
-          title: string;
-          tag: string;
-          /**
-           * "Nov 2026".
-           */
-          date: string;
-          /**
-           * "8 min".
-           */
-          readTime: string;
-          summary: string;
-          /**
-           * Optional. Without one the note is shown but not linked.
-           */
-          href?: string | null;
+          name: string;
           id?: string | null;
         }[]
       | null;
@@ -643,22 +595,60 @@ export interface Home {
         }[]
       | null;
   };
-  close: {
+  careers: {
     /**
-     * The fixed part of the headline: "The right model for your".
+     * The small italic line above the headline. Optional; hidden when empty.
      */
-    lead: string;
+    eyebrow?: string | null;
     /**
-     * The last word turns over like a drum, through these in order.
+     * Rises in word by word.
      */
-    endings?:
-      | {
-          word: string;
-          id?: string | null;
-        }[]
-      | null;
-    sub: string;
-    ctaLabel: string;
+    heading: string;
+    text: string;
+    buttonLabel: string;
+    /**
+     * Where the button goes: a jobs page, a document… (#section, /path, https://… or mailto:…). Leave empty to start an email to the contact address.
+     */
+    buttonHref?: string | null;
+  };
+  contact: {
+    /**
+     * The small italic line above the headline. Optional; hidden when empty.
+     */
+    eyebrow?: string | null;
+    /**
+     * Rises in word by word.
+     */
+    heading: string;
+    text: string;
+    /**
+     * The form’s words. Each enquiry is saved under Enquiries in this admin.
+     */
+    form: {
+      name: string;
+      email: string;
+      company: string;
+      phone: string;
+      /**
+       * Its choices are the names under Services.
+       */
+      service: string;
+      servicePrompt: string;
+      message: string;
+      submit: string;
+      thanks: string;
+      /**
+       * Name, a valid work email and a message are needed; the rest is optional.
+       */
+      invalid: string;
+      /**
+       * When the server can’t be reached, or one visitor sends too many in an hour.
+       */
+      error: string;
+    };
+    emailLabel: string;
+    phoneLabel: string;
+    addressLabel: string;
   };
   contentVersion?: number | null;
   updatedAt?: string | null;
@@ -671,13 +661,31 @@ export interface Home {
 export interface Site {
   id: string;
   seo: {
+    /**
+     * Used when the page is shared, and after the title of the legal pages.
+     */
+    siteName: string;
     title: string;
     description: string;
   };
+  /**
+   * In the header on a wide screen and in the phone menu. "#about" leads to a section of the home page; from the legal pages it leads back to it.
+   */
+  nav?:
+    | {
+        label: string;
+        /**
+         * #section, /path, https://… or mailto:…
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
   headerCta: string;
   menuCta: string;
+  ctaHref: string;
   /**
-   * Shown in the close and the footer.
+   * Shown in the contact section of the home page.
    */
   contact: {
     email: string;
@@ -685,11 +693,65 @@ export interface Site {
      * Optional; hidden when empty.
      */
     phone?: string | null;
-    location: string;
+    /**
+     * Optional; hidden when empty.
+     */
+    location?: string | null;
   };
   footer: {
-    legal: string;
+    /**
+     * Under the logo.
+     */
+    tagline: string;
+    /**
+     * Beside the logo.
+     */
+    links?:
+      | {
+          label: string;
+          /**
+           * #section, /path, https://… or mailto:…
+           */
+          href: string;
+          id?: string | null;
+        }[]
+      | null;
     copyright: string;
+    /**
+     * For example the privacy policy (/privacy) and terms of use (/terms).
+     */
+    legalLinks?:
+      | {
+          label: string;
+          /**
+           * #section, /path, https://… or mailto:…
+           */
+          href: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  legal: {
+    /**
+     * The page at /privacy.
+     */
+    privacy: {
+      title: string;
+      /**
+       * Plain text. Leave a blank line between paragraphs. Start a line with "## " for a heading, or "- " for an item in a list.
+       */
+      body: string;
+    };
+    /**
+     * The page at /terms.
+     */
+    terms: {
+      title: string;
+      /**
+       * Plain text. Leave a blank line between paragraphs. Start a line with "## " for a heading, or "- " for an item in a list.
+       */
+      body: string;
+    };
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -702,39 +764,65 @@ export interface HomeSelect<T extends boolean = true> {
   hero?:
     | T
     | {
+        introLine?: T;
         eyebrow?: T;
         headline?: T;
-        emailPlaceholder?: T;
-        buttonLabel?: T;
-        finePrint?: T;
-        thanksMessage?: T;
-        invalidMessage?: T;
-        errorMessage?: T;
-      };
-  proof?:
-    | T
-    | {
-        label?: T;
-        names?:
+        text?: T;
+        buttons?:
           | T
           | {
-              name?: T;
+              label?: T;
+              href?: T;
+              style?: T;
               id?: T;
             };
       };
-  productsBeforeAbout?: T;
-  productsAfterAbout?: T;
   about?:
     | T
     | {
+        eyebrow?: T;
         heading?: T;
-        thesis?: T;
-        finePrint?: T;
-        stats?:
+        text?: T;
+      };
+  services?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        items?:
           | T
           | {
-              value?: T;
-              label?: T;
+              name?: T;
+              icon?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  why?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        items?:
+          | T
+          | {
+              name?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  industries?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        items?:
+          | T
+          | {
+              name?: T;
               id?: T;
             };
       };
@@ -751,15 +839,14 @@ export interface HomeSelect<T extends boolean = true> {
               text?: T;
               id?: T;
             };
-        toolkitHeading?: T;
-        toolkit?:
-          | T
-          | {
-              name?: T;
-              id?: T;
-            };
-        engagementsHeading?: T;
-        engagements?:
+      };
+  engagements?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        intro?: T;
+        items?:
           | T
           | {
               name?: T;
@@ -769,7 +856,7 @@ export interface HomeSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  industries?:
+  work?:
     | T
     | {
         eyebrow?: T;
@@ -778,85 +865,21 @@ export interface HomeSelect<T extends boolean = true> {
         items?:
           | T
           | {
-              tab?: T;
               name?: T;
-              summary?: T;
-              useCases?:
-                | T
-                | {
-                    text?: T;
-                    id?: T;
-                  };
-              metrics?:
-                | T
-                | {
-                    value?: T;
-                    label?: T;
-                    id?: T;
-                  };
-              id?: T;
-            };
-      };
-  work?:
-    | T
-    | {
-        eyebrow?: T;
-        heading?: T;
-        intro?: T;
-        cases?:
-          | T
-          | {
-              client?: T;
-              industry?: T;
-              title?: T;
-              summary?: T;
-              metrics?:
-                | T
-                | {
-                    value?: T;
-                    label?: T;
-                    id?: T;
-                  };
-              id?: T;
-            };
-        quote?:
-          | T
-          | {
+              icon?: T;
               text?: T;
-              name?: T;
-              role?: T;
+              id?: T;
             };
       };
   research?:
     | T
     | {
-        name?: T;
-        description?: T;
-        ctaLabel?: T;
-        ctaHref?: T;
-        note?: T;
-      };
-  insights?:
-    | T
-    | {
-        areasHeading?: T;
+        label?: T;
+        heading?: T;
         areas?:
           | T
           | {
               name?: T;
-              text?: T;
-              id?: T;
-            };
-        notesHeading?: T;
-        notes?:
-          | T
-          | {
-              title?: T;
-              tag?: T;
-              date?: T;
-              readTime?: T;
-              summary?: T;
-              href?: T;
               id?: T;
             };
       };
@@ -874,18 +897,39 @@ export interface HomeSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  close?:
+  careers?:
     | T
     | {
-        lead?: T;
-        endings?:
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        buttonHref?: T;
+      };
+  contact?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        form?:
           | T
           | {
-              word?: T;
-              id?: T;
+              name?: T;
+              email?: T;
+              company?: T;
+              phone?: T;
+              service?: T;
+              servicePrompt?: T;
+              message?: T;
+              submit?: T;
+              thanks?: T;
+              invalid?: T;
+              error?: T;
             };
-        sub?: T;
-        ctaLabel?: T;
+        emailLabel?: T;
+        phoneLabel?: T;
+        addressLabel?: T;
       };
   contentVersion?: T;
   updatedAt?: T;
@@ -900,11 +944,20 @@ export interface SiteSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        siteName?: T;
         title?: T;
         description?: T;
       };
+  nav?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
   headerCta?: T;
   menuCta?: T;
+  ctaHref?: T;
   contact?:
     | T
     | {
@@ -915,8 +968,38 @@ export interface SiteSelect<T extends boolean = true> {
   footer?:
     | T
     | {
-        legal?: T;
+        tagline?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
         copyright?: T;
+        legalLinks?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+      };
+  legal?:
+    | T
+    | {
+        privacy?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+            };
+        terms?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;

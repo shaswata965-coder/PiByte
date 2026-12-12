@@ -1,54 +1,51 @@
 import { About } from './_components/About'
 import { Approach } from './_components/Approach'
 import { Behaviours } from './_components/Behaviours'
-import { Close } from './_components/Close'
+import { Careers } from './_components/Careers'
+import { Contact } from './_components/Contact'
+import { Engagements } from './_components/Engagements'
 import { Footer } from './_components/Footer'
 import { Header } from './_components/Header'
 import { Hero } from './_components/Hero'
 import { Industries } from './_components/Industries'
-import { Insights } from './_components/Insights'
 import { Intro } from './_components/Intro'
-import { ProductMenu, ProductSection } from './_components/Products'
-import { Proof } from './_components/Proof'
 import { Research } from './_components/Research'
+import { Services } from './_components/Services'
 import { Team } from './_components/Team'
+import { Why } from './_components/Why'
 import { Work } from './_components/Work'
 import { getContent } from './_lib/content'
 
-/* The home page: opener, design partners, capability menu, capability
-   heroes either side of the statement, how we work, industries, selected
-   work, applied research and its notes, team, close. The newer sections
-   are read defensively: a database seeded before they existed may not have
-   them until the seed's upgrade has run (src/cms/seed.ts). */
+/* The home page, in the order of the Home page global's tabs: opener,
+   about, services, why us, industries, how we work, engagement models,
+   our work, research, team, careers, contact. Each section's id is the
+   anchor the header and footer link to (#services, #about, …). A section
+   whose list is empty in the admin stays off the page. */
 export default async function HomePage() {
-  const { home, site, before, after, menu } = await getContent()
+  const { home, site } = await getContent()
+  const services = (home.services.items ?? []).map((s) => s.name)
   return (
     <>
-      <Intro tagline={home.about.heading} />
+      <Intro tagline={home.hero.introLine} />
       <a className="skip" href="#main">
         Skip to main content
       </a>
-      <Header products={menu} site={site} />
+      <Header site={site} />
       <main id="main">
         <Hero hero={home.hero} />
-        <Proof proof={home.proof} />
-        <ProductMenu products={menu} />
-        {before.map((p) => (
-          <ProductSection product={p} key={p.id} />
-        ))}
         <About about={home.about} />
-        {after.map((p) => (
-          <ProductSection product={p} key={p.id} />
-        ))}
-        <Approach approach={home.approach} />
+        <Services services={home.services} />
+        <Why why={home.why} />
         <Industries industries={home.industries} />
+        <Approach approach={home.approach} />
+        <Engagements engagements={home.engagements} />
         <Work work={home.work} />
         <Research research={home.research} />
-        <Insights insights={home.insights} />
         <Team team={home.team} />
-        <Close close={home.close} contact={site.contact} />
+        <Careers careers={home.careers} email={site.contact.email} />
+        <Contact contact={home.contact} details={site.contact} services={services} />
       </main>
-      <Footer products={menu} site={site} />
+      <Footer site={site} />
       <Behaviours />
     </>
   )

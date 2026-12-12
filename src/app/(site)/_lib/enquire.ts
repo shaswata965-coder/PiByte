@@ -5,17 +5,20 @@ import { createHash } from 'crypto'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 
-/* The opener's form. Saves a work email under Enquiries in the admin.
+import { LIMITS } from './limits'
+
+/* The contact form. Saves what a visitor sends under Enquiries in the
+   admin.
 
    The only way a visitor writes to the database, so it takes care:
-   - the address is checked and capped in length here, not only in the
-     browser;
+   - every field is checked and capped in length here, not only in the
+     browser; a name, a valid email and a message are required;
    - a bot that fills the hidden "website" field, or submits faster than a
      person could (under 1.5 s after the form appeared), is answered as if
      it succeeded and nothing is saved;
-   - one IP address may leave at most PER_HOUR enquiries an hour (it is
-     stored only as a salted hash), and the same address within a day is
-     not saved twice;
+   - one IP address may send at most PER_HOUR enquiries an hour (it is
+     stored only as a salted hash), and the same message from the same
+     address within a day is not saved twice;
    - Next.js accepts the call only from this site's own pages.
    On Vercel, add a firewall rate limit as well (README, "After the first
    deploy"). */
@@ -27,10 +30,17 @@ const PER_HOUR = 5
 const MIN_MS = 1500
 
 export async function enquire(form: FormData): Promise<EnquiryResult> {
-  const email = String(form.get('email') ?? '')
-    .trim()
-    .toLowerCase()
-  if (email.length > 254 || !EMAIL.test(email)) return 'invalid'
+  const get = (k: keyof typeof LIMITS) => String(form.get(k) ?? '').trim()
+  const data = {
+    name: get('name').replace(/\s+/g, ' '),
+    email: get('email').toLowerCase(),
+    company: get('company').replace(/\s+/g, ' '),
+    phone: get('phone').replace(/\s+/g, ' '),
+    service: get('service'),
+    message: get('message').replace(/\r\n?/g, '\n'),
+  }
+  const tooLong = (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).some((k) => data[k].length > LIMITS[k])
+  if (tooLong || !data.name || !data.message || !EMAIL.test(data.email)) return 'invalid'
 
   const trap = String(form.get('website') ?? '')
   const ms = Number(form.get('ms'))
@@ -53,11 +63,13 @@ export async function enquire(form: FormData): Promise<EnquiryResult> {
 
     const again = await payload.count({
       collection: 'enquiries',
-      where: { and: [{ email: { equals: email } }, { createdAt: { greater_than: dayAgo } }] },
+      where: {
+        and: [{ email: { equals: data.email } }, { message: { equals: data.message } }, { createdAt: { greater_than: dayAgo } }],
+      },
     })
     if (again.totalDocs > 0) return 'ok'
 
-    await payload.create({ collection: 'enquiries', data: { email, status: 'new', ipHash } })
+    await payload.create({ collection: 'enquiries', data: { ...data, status: 'new', ipHash } })
     return 'ok'
   } catch (e) {
     console.error('Could not save an enquiry', e)

@@ -8,19 +8,19 @@ import { fontVariables } from './_lib/fonts'
 import './styles/tokens.css'
 import './styles/main.css'
 import './styles/sections.css'
-import './styles/assets.css'
 import './styles/intro.css'
 
 /* Before first paint: the saved theme and motion choices,
    whether headings may wait for their entrance, and whether the opening
-   plays. Without it every heading is simply shown and there is no opening.
+   plays (on the home page only). Without it every heading is simply shown
+   and there is no opening.
    A fixed string written here, never content from the CMS. */
 const EARLY = `(function (d) {
   try { var t = localStorage.getItem('pibyte-theme'); if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t); } catch (e) {}
   try { if (localStorage.getItem('pibyte-motion') === 'paused') d.setAttribute('data-motion', 'paused'); } catch (e) {}
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!still && 'IntersectionObserver' in window) d.classList.add('at-on');
-  if (!still && d.getAttribute('data-motion') !== 'paused') d.classList.add('intro-on');
+  if (!still && d.getAttribute('data-motion') !== 'paused' && location.pathname === '/') d.classList.add('intro-on');
 })(document.documentElement);`
 
 /* The tab and home-screen icons are files beside the root of app/ (icon.svg,
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteURL),
     title,
     description,
-    openGraph: { type: 'website', siteName: 'PiByte', url: '/', title, description },
+    openGraph: { type: 'website', siteName: site.seo.siteName, url: '/', title, description },
     twitter: { card: 'summary_large_image', title, description },
   }
 }
