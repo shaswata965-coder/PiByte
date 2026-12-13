@@ -14,11 +14,17 @@ import type { Home, Site } from '../payload-types'
    the contact email, phone and address, the team, the accounts and the
    enquiries are kept.
 
-   PLACEHOLDERS. The contact email and phone, and the holding notes on the
-   two legal pages. The README lists them. */
+   Edition 4 is Pibyte's own contact email and phone, in place of the
+   placeholders. A database that holds an earlier edition is given them
+   once (giveContact); after that they are the admin's to change.
+
+   PLACEHOLDERS. The holding notes on the two legal pages. The README lists
+   them. */
 
 const ctx = { skipRevalidate: true }
-const CONTENT_VERSION = 3
+const CONTENT_VERSION = 4
+/* The edition that replaced the page's copy (upgradeContent). */
+const COPY_VERSION = 3
 
 type HomeContent = Omit<Home, 'id' | 'createdAt' | 'updatedAt'>
 type SiteContent = Omit<Site, 'id' | 'createdAt' | 'updatedAt'>
@@ -249,8 +255,9 @@ const SITE_COPY: Omit<SiteContent, 'contact' | 'legal'> = {
   },
 }
 
-/* Placeholders: replace in Site settings before launch. */
-const CONTACT: Site['contact'] = { email: 'hello@pibyte.example', phone: '+91 00000 00000', location: 'New Delhi, India' }
+/* Pibyte's contact details, shown in the contact section and used by the
+   careers button until it has a link of its own. */
+const CONTACT: Site['contact'] = { email: 'pibyteai@gmail.com', phone: '+91 99717 62502', location: 'New Delhi, India' }
 
 /* Fields an earlier edition stored that this one no longer has. Payload
    replaces each tab it writes, but leaves keys outside its schema alone, so
@@ -264,13 +271,17 @@ export async function seed(payload: Payload): Promise<void> {
   const needsAdmin = (await payload.count({ collection: 'users' })).totalDocs === 0
   const home = await payload.findGlobal({ slug: 'home', depth: 0 })
   const needsContent = !home?.hero?.headline
-  const needsUpgrade = !needsContent && (home.contentVersion ?? 1) < CONTENT_VERSION
+  const edition = home?.contentVersion ?? 1
+  const needsUpgrade = !needsContent && edition < CONTENT_VERSION
   if (!needsAdmin && !needsContent && !needsUpgrade) return
 
   await settleIndexes(payload)
   if (needsAdmin) await seedAdmin(payload)
   if (needsContent) await seedContent(payload)
-  else if (needsUpgrade) await upgradeContent(payload, home)
+  else if (needsUpgrade) {
+    if (edition < COPY_VERSION) await upgradeContent(payload, home)
+    await giveContact(payload)
+  }
 }
 
 /* MongoDB builds each collection and its indexes in the background as
@@ -362,10 +373,27 @@ async function upgradeContent(payload: Payload, home: Home) {
   await retry(() =>
     payload.updateGlobal({
       slug: 'home',
-      data: { ...structuredClone(PAGE), team: structuredClone(team), contentVersion: CONTENT_VERSION },
+      data: { ...structuredClone(PAGE), team: structuredClone(team), contentVersion: COPY_VERSION },
       context: ctx,
     }),
   )
+}
+
+/* Edition 4: Pibyte's contact email and phone replace whatever is stored
+   (until now, the placeholders), once; the address is kept. The previous
+   details stay in Site settings' version history. The edition is recorded
+   last, so a run that stops part-way is finished on the next start, and a
+   finished one never touches the contact details again. */
+async function giveContact(payload: Payload) {
+  payload.logger.info("Putting Pibyte's contact email and phone in Site settings.")
+  const site = await payload.findGlobal({ slug: 'site', depth: 0 })
+  const contact: Site['contact'] = {
+    email: CONTACT.email,
+    phone: CONTACT.phone,
+    location: site.contact?.location || CONTACT.location,
+  }
+  await retry(() => payload.updateGlobal({ slug: 'site', data: { contact }, context: ctx }))
+  await retry(() => payload.updateGlobal({ slug: 'home', data: { contentVersion: CONTENT_VERSION }, context: ctx }))
 }
 
 /* Removes stored keys the schema no longer has, straight on the MongoDB

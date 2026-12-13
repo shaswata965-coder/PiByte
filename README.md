@@ -72,8 +72,15 @@ says `Replacing the page copy with edition 3 of the Pibyte content.`:
   (Capabilities) collection from the admin. Its documents stay in the
   database, unused, until you drop the `products` collection in Atlas.
 
+Then, and on the next start of a database already at edition 3, Pibyte's
+contact email and phone (`pibyteai@gmail.com`, `+91 99717 62502`) replace the
+stored ones (edition 4), and the log says `Putting Pibyte's contact email and
+phone in Site settings.` The address is kept, and the previous details stay
+in Site settings' version history. After that they are edited in
+**Site settings → Header and contact** like everything else.
+
 The edition is kept in a hidden `contentVersion` field on the Home page, so
-this happens once; later starts change nothing.
+each step happens once; later starts change nothing.
 
 For a production build:
 
@@ -129,10 +136,14 @@ These are **placeholders**. Replace each in the admin:
 
 | Placeholder | Where |
 |---|---|
-| Contact details: `hello@pibyte.example`, `+91 00000 00000` (the copy deck's "[your email]" and "[your phone]"). The phone and address are optional: leave one empty and it disappears | **Site settings → Header and contact** |
 | The privacy policy and terms of use: a short holding note each, until the real text is ready | **Site settings → Legal pages** |
 | "View openings": until a link is set, it emails the contact address | **Home page → Careers** |
 | Engagement models: none yet, so the section is hidden | **Home page → Engagement models** |
+
+The contact details are Pibyte's own: `pibyteai@gmail.com` and
+`+91 99717 62502`, with the address "New Delhi, India". The phone and address
+are optional: leave one empty in **Site settings → Header and contact** and it
+disappears.
 
 The two canvas scenes and the small drawings are drawn in code, so they are
 chosen, not edited. A service or a piece of work picks one of eight drawings:
@@ -385,8 +396,8 @@ Then:
 
 1. Open `https://<your-project>.vercel.app/admin`, sign in, and change the
    password from your account page.
-2. **Replace the placeholders** listed under "Before launch": the contact
-   details, and the privacy policy and terms of use once they are written.
+2. **Replace the placeholders** listed under "Before launch": the privacy
+   policy and terms of use once they are written.
 3. In **Settings → Environment Variables**, delete `ADMIN_PASSWORD` and
    `ADMIN_EMAIL`. They are only read when the database has no accounts.
 4. Scope `DATABASE_URL` and `PAYLOAD_SECRET` to **Production** only.
