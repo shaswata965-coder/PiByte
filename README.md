@@ -79,6 +79,12 @@ phone in Site settings.` The address is kept, and the previous details stay
 in Site settings' version history. After that they are edited in
 **Site settings → Header and contact** like everything else.
 
+Then, and on the next start of a database already at edition 4, the words
+of the page shown for an address that doesn't exist go into **Site settings
+→ Page not found** (edition 5), and the log says `Putting the not-found
+page's words in Site settings.` Nothing else is touched: a database at
+edition 4 keeps its contact details as they are.
+
 The edition is kept in a hidden `contentVersion` field on the Home page, so
 each step happens once; later starts change nothing.
 
@@ -115,6 +121,7 @@ the admin leaves the page, and so does an optional line left empty.
 | Contact Us: headline, line, email, phone and address, and the form, over a loss surface a point rolls down | **Home page → Contact**; the email, phone and address in **Site settings → Header and contact** |
 | Footer: the logo and its line, the links, the copyright, "Privacy policy" and "Terms of use" | **Site settings → Footer** |
 | `/privacy` and `/terms`: the header and footer around the text | **Site settings → Legal pages** |
+| The 404, for any address that doesn't exist: its line, headline, sentence and button, in the opener's colours | **Site settings → Page not found** |
 
 The services' names are also the choices under "Service of interest" in the
 contact form. "View openings" goes to the link set in **Home page → Careers**;
@@ -127,7 +134,7 @@ Also in the admin:
 | In the admin | What it holds |
 |---|---|
 | **Enquiries** | Everything sent with the contact form, newest first: name, work email, company, phone, service of interest and message (read-only), with a status (New, Contacted, Closed) and your own notes |
-| **Site settings** | The site's name, the search and sharing title and description, the header's links and button, the contact details, the footer and the two legal pages |
+| **Site settings** | The site's name, the search and sharing title and description, the header's links and button, the contact details, the footer, the two legal pages and the 404's words |
 | **Users** | Accounts. Admins manage content and accounts; editors manage content only |
 
 ### Before launch
@@ -162,7 +169,7 @@ A few things are files rather than content, because they are pictures:
 |---|---|
 | `src/app/icon.svg`, `favicon.ico`, `apple-icon.png` | The mark, gold on black, for browser tabs (site and admin) and phone home screens. At 16 px (in `favicon.ico` only) it is cut down to one triangle and the dot, which is all that stays sharp at that size |
 | `src/app/(site)/opengraph-image.png` | The 1200×630 picture shown when the page is shared: the logo and its line, as the opening ends. The share title and description come from **Site settings** |
-| `src/app/global-not-found.tsx` | The 404 for any address that isn't the page, the legal pages, the admin or the API, in the opener's colours. Its words are in the file |
+| `src/app/global-not-found.tsx` | The 404 for any address that isn't the page, the legal pages, the admin or the API, in the opener's colours. Its words are in **Site settings → Page not found** |
 | `src/app/robots.ts` | Lets search engines read the page and keeps them out of `/admin` and `/api` |
 
 Replace a picture with a file of the same name and size, and the next deploy
@@ -446,26 +453,34 @@ link), then `pnpm build` and `pnpm start`.
 
 ## Verified
 
-This release was checked on 12 December 2026, against a local MongoDB 8.0
+This release was checked on 21 December 2026, against a local MongoDB 8.0
 server run as a one-node replica set (as Atlas is), with Playwright against a
 production build:
 
-- `pnpm typecheck` and `pnpm build` pass; `/`, `/privacy` and `/terms` are
-  static.
+- `pnpm typecheck` and `pnpm build` pass; `/`, `/privacy`, `/terms` and the
+  404 are static. `src/payload-types.ts`, the admin's import map and
+  `tokens.css` match what their generators write.
 - **Seeding**: an empty database gets the whole page, both legal pages and
   the first admin; a second start changes nothing. A database seeded by the
   previous release is moved to this copy once: its old sections are gone, its
   contact details, team, accounts and enquiries are kept, and its earlier
-  content is in the version history. Creating the first admin used to fail on
+  content is in the version history. Databases at editions 2, 3 and 4 each
+  reach edition 5 in one start: at edition 4 only the 404's words are added
+  and edited contact details are kept. (Before the 404 step ran first, a
+  database at edition 3 stopped the server from starting: Site settings
+  can't be saved while a required field is empty.) Creating the first admin used to fail on
   a replica set (`Cannot run 'count' in a multi-document transaction`), so a
   fresh Atlas database would have had no admin; that is fixed in
   `src/cms/collections/Users.ts`.
 - **Page**, at 1440 and 390 wide, light and dark, with and without reduced
   motion: no console errors or warnings, no horizontal scroll, and every
   entrance in view finishes. Engagement models stay hidden while empty.
-- **Everything in the admin reaches the page** (71 checks): every field of
-  every Home page tab and of Site settings, through the API the admin uses,
-  and the headline through the admin's own form. Adding a seventh service
+- **Everything in the admin reaches the page** (328 checks): each of the
+  123 fields of the Home page and 47 of Site settings set to its own marker
+  through the API the admin uses, every marker found on the next visit to
+  `/`, `/privacy`, `/terms` or the 404, and each drawing and button style
+  as chosen; the headline and the 404's headline through the admin's own
+  form. Adding a seventh service
   adds a card and a choice in the form; adding an engagement model shows the
   section; emptying a list takes its section off the page; emptying the
   phone hides it; the careers button follows its link, or else emails the
@@ -473,8 +488,10 @@ production build:
   as written, and HTML stays text; from the legal pages, the header and
   footer links lead back to the home page's sections. The admin refuses a
   too-long headline, a `javascript:` link, a malformed email, an empty
-  services list or privacy policy, and too many links or reasons.
-- **Contact form** (18 checks): a complete enquiry is saved with every
+  services list, privacy policy or 404 headline, an unknown drawing, three
+  hero buttons, and too many links or reasons.
+- **Contact form** (24 checks): its labels and three messages come from the
+  admin; a complete enquiry is saved with every
   field, tidied, and the form clears; the same message again is not saved;
   a missing name, email or message is marked and the first focused; a
   malformed email and a message over 4,000 characters are refused; a filled
@@ -486,14 +503,17 @@ production build:
 - **Logo**: drawn at the brand file's size and compared pixel by pixel, the
   mark and the wordmark each differ from it on about 1% of lit pixels, all on
   anti-aliased edges, and the outer triangle's fade follows the file's. The
-  opening was checked frame by frame at 1440 (light) and 390 (dark).
+  opening was checked frame by frame at 1440 (light) and 390 (dark). (Both
+  on 12 December 2026; the logo and the opening are unchanged since. On 21
+  December the opening was seen to play, end by itself, be skipped by a
+  key, and stay off for reduced motion and while paused.)
 - **Colours**: `node tools/palette.mjs` passes all 111 pairs in both themes.
 - **Admin**: sign-in works, with the logo on the sign-in page and the mark in
   the nav. The dashboard lists Enquiries, Home page, Users
   and Site settings. The Home page has the Opener, About, Services, Why us,
   Industries, How we work, Engagement models, Our work, Research, Team,
   Careers and Contact tabs; Site settings has Search and sharing, Header and
-  contact, Footer and Legal pages. An enquiry saved by the old email-only
+  contact, Footer, Legal pages and Page not found. An enquiry saved by the old email-only
   form still opens and saves.
 
 The earlier Larch release was also checked against the static demo: same

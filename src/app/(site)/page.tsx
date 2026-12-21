@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 import { About } from './_components/About'
 import { Approach } from './_components/Approach'
 import { Behaviours } from './_components/Behaviours'
@@ -16,6 +18,10 @@ import { Why } from './_components/Why'
 import { Work } from './_components/Work'
 import { getContent } from './_lib/content'
 
+/* The address search engines should index the home page under, whatever
+   query string it was reached with. The legal pages set their own. */
+export const metadata: Metadata = { alternates: { canonical: '/' } }
+
 /* The home page, in the order of the Home page global's tabs: opener,
    about, services, why us, industries, how we work, engagement models,
    our work, research, team, careers, contact. Each section's id is the
@@ -23,7 +29,8 @@ import { getContent } from './_lib/content'
    whose list is empty in the admin stays off the page. */
 export default async function HomePage() {
   const { home, site } = await getContent()
-  const services = (home.services.items ?? []).map((s) => s.name)
+  /* The form's choices: each service's name, once. */
+  const services = [...new Set((home.services.items ?? []).map((s) => s.name))]
   return (
     <>
       <Intro tagline={home.hero.introLine} />

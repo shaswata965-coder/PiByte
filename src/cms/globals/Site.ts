@@ -5,7 +5,8 @@ import { revalidateSite } from '../revalidate'
 import { safeHref } from '../validate'
 
 /* What every page shares: the name and search snippet, the header's links
-   and button, the contact details, the footer, and the two legal pages. */
+   and button, the contact details, the footer, the two legal pages, and
+   the page for an address that doesn't exist. */
 
 const links = (name: string, label: string, maxRows: number, description: string): ArrayField => ({
   name,
@@ -146,6 +147,23 @@ export const Site: GlobalConfig = {
           label: 'Legal pages',
           description: 'The privacy policy and terms of use, each a page of its own that the footer links to.',
           fields: [legalPage('privacy', 'Privacy policy', '/privacy'), legalPage('terms', 'Terms of use', '/terms')],
+        },
+        {
+          name: 'notFound',
+          label: 'Page not found',
+          description: 'The page a visitor sees at an address that doesn’t exist on the site.',
+          fields: [
+            {
+              name: 'eyebrow',
+              type: 'text',
+              required: true,
+              maxLength: 40,
+              admin: { description: 'The small italic line above the headline. Also the browser tab’s title.' },
+            },
+            { name: 'heading', type: 'text', required: true, maxLength: 60 },
+            { name: 'text', type: 'textarea', required: true, maxLength: 160, admin: { rows: 2 } },
+            { name: 'button', type: 'text', required: true, maxLength: 32, admin: { description: 'Leads back to the home page.' } },
+          ],
         },
       ],
     },

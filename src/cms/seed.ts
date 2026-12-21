@@ -18,13 +18,24 @@ import type { Home, Site } from '../payload-types'
    placeholders. A database that holds an earlier edition is given them
    once (giveContact); after that they are the admin's to change.
 
+   Edition 5 is the words of the page for an address that doesn't exist,
+   which until then were written in its file (app/global-not-found.tsx).
+   A database that holds an earlier edition is given them once
+   (giveNotFound), and nothing else is touched.
+
+   Each step runs only for a database that hasn't had it, so a database at
+   edition 4 gets edition 5 alone: its contact details are never
+   replaced a second time.
+
    PLACEHOLDERS. The holding notes on the two legal pages. The README lists
    them. */
 
 const ctx = { skipRevalidate: true }
-const CONTENT_VERSION = 4
+const CONTENT_VERSION = 5
 /* The edition that replaced the page's copy (upgradeContent). */
 const COPY_VERSION = 3
+/* The edition that put in Pibyte's contact details (giveContact). */
+const CONTACT_VERSION = 4
 
 type HomeContent = Omit<Home, 'id' | 'createdAt' | 'updatedAt'>
 type SiteContent = Omit<Site, 'id' | 'createdAt' | 'updatedAt'>
@@ -226,6 +237,14 @@ const LEGAL: Site['legal'] = {
   },
 }
 
+/* The page for an address that doesn't exist (app/global-not-found.tsx). */
+const NOT_FOUND: Site['notFound'] = {
+  eyebrow: 'Page not found',
+  heading: 'There’s nothing at this address.',
+  text: 'The link may be mistyped, or the page may have moved.',
+  button: 'Back to the home page',
+}
+
 /* Everything in Site settings but the contact details and legal pages. */
 const SITE_COPY: Omit<SiteContent, 'contact' | 'legal'> = {
   seo: {
@@ -253,6 +272,7 @@ const SITE_COPY: Omit<SiteContent, 'contact' | 'legal'> = {
       { label: 'Terms of use', href: '/terms' },
     ],
   },
+  notFound: NOT_FOUND,
 }
 
 /* Pibyte's contact details, shown in the contact section and used by the
@@ -280,7 +300,11 @@ export async function seed(payload: Payload): Promise<void> {
   if (needsContent) await seedContent(payload)
   else if (needsUpgrade) {
     if (edition < COPY_VERSION) await upgradeContent(payload, home)
-    await giveContact(payload)
+    /* Site settings can't be saved while a required field is empty, so the
+       not-found page's words go in before anything else writes there. */
+    await giveNotFound(payload)
+    if (edition < CONTACT_VERSION) await giveContact(payload)
+    await retry(() => payload.updateGlobal({ slug: 'home', data: { contentVersion: CONTENT_VERSION }, context: ctx }))
   }
 }
 
@@ -352,7 +376,7 @@ async function seedContent(payload: Payload) {
    entered themselves is kept: the contact details and the team. The
    edition is recorded last, so this runs once. */
 async function upgradeContent(payload: Payload, home: Home) {
-  payload.logger.info(`Replacing the page copy with edition ${CONTENT_VERSION} of the Pibyte content.`)
+  payload.logger.info(`Replacing the page copy with edition ${COPY_VERSION} of the Pibyte content.`)
   const site = await payload.findGlobal({ slug: 'site', depth: 0 })
   const contact: Site['contact'] = {
     email: site.contact?.email || CONTACT.email,
@@ -393,7 +417,18 @@ async function giveContact(payload: Payload) {
     location: site.contact?.location || CONTACT.location,
   }
   await retry(() => payload.updateGlobal({ slug: 'site', data: { contact }, context: ctx }))
-  await retry(() => payload.updateGlobal({ slug: 'home', data: { contentVersion: CONTENT_VERSION }, context: ctx }))
+  await retry(() => payload.updateGlobal({ slug: 'home', data: { contentVersion: CONTACT_VERSION }, context: ctx }))
+}
+
+/* Edition 5: the not-found page's words, which used to be written in its
+   file, go into Site settings, unless the database already has some. The
+   edition is recorded by seed() once every step has run, so a run that
+   stops part-way is finished on the next start. */
+async function giveNotFound(payload: Payload) {
+  const site = await payload.findGlobal({ slug: 'site', depth: 0 })
+  if (site.notFound?.heading) return
+  payload.logger.info('Putting the not-found page’s words in Site settings.')
+  await retry(() => payload.updateGlobal({ slug: 'site', data: { notFound: { ...NOT_FOUND } }, context: ctx }))
 }
 
 /* Removes stored keys the schema no longer has, straight on the MongoDB

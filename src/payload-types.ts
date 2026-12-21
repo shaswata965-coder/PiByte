@@ -753,6 +753,18 @@ export interface Site {
       body: string;
     };
   };
+  notFound: {
+    /**
+     * The small italic line above the headline. Also the browser tab’s title.
+     */
+    eyebrow: string;
+    heading: string;
+    text: string;
+    /**
+     * Leads back to the home page.
+     */
+    button: string;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1000,6 +1012,14 @@ export interface SiteSelect<T extends boolean = true> {
               title?: T;
               body?: T;
             };
+      };
+  notFound?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        button?: T;
       };
   updatedAt?: T;
   createdAt?: T;
