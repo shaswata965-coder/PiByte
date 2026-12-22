@@ -36,8 +36,8 @@ cp .env.example .env
 ```
 
 Fill in `.env`: a `PAYLOAD_SECRET` of at least 32 random characters (the file
-shows a one-liner that makes one), and `ADMIN_EMAIL` / `ADMIN_PASSWORD` for the
-first account.
+shows a one-liner that makes one). The admin account is made for you on the
+first start (see "The admin account" below).
 
 `DATABASE_URL` already points at a MongoDB server on this machine. The quickest
 way to run one is Docker:
@@ -90,8 +90,42 @@ under **Home page → Why us** gets its drawing (edition 6), and the log says
 `Giving 5 of the reasons under "Why us" their drawings.` A reason that
 already has a drawing, or whose name an editor has changed, is left as it is.
 
+Then, and on the next start of a database already at edition 6, the admin
+account `admin@gmail.com` is put in (edition 7, see "The admin account"), and
+the log says `Created the admin account, admin@gmail.com.` If an account
+with that email is already there, it becomes an admin with the starting
+password and is signed out everywhere (`Made admin@gmail.com an admin with
+the starting password.`). Accounts made before, from the old `ADMIN_EMAIL`
+and `ADMIN_PASSWORD` variables, are kept: delete one under **Users** if it
+is no longer needed.
+
 The edition is kept in a hidden `contentVersion` field on the Home page, so
 each step happens once; later starts change nothing.
+
+### The admin account
+
+The admin is an ordinary account in the database, not an environment
+variable. A database with no accounts gets it on its first start:
+
+- **Email**: `admin@gmail.com`
+- **Password**: the starting password Pibyte chose. It is not written in this
+  repository, which is public: `src/cms/seed.ts` holds only the form Payload
+  stores passwords in (PBKDF2-SHA256, 600,000 rounds, with a salt of its
+  own), which lets the account sign in but can't be turned back into the
+  password.
+
+**Change the password after the first sign-in**: the account menu at the
+top right → **Account** → **Change Password**, enter the new one twice
+(12+ characters) and **Save**. The email is changed on the same page. Nothing
+sets the starting password again, on later starts or deploys, unless the
+database is emptied of accounts. Other accounts, admins or editors, are
+added under **Users**; each changes its own password the same way.
+
+"Forgot password?" sends nothing yet (there is no email adapter, so the
+server only logs that an email was attempted), so keep the password safe. An
+admin can set another account's password under **Users** → the account →
+**Change Password**, so with two admin accounts either can let the other
+back in.
 
 For a production build:
 
@@ -282,8 +316,8 @@ Chosen with the 2025–2026 Next.js and Payload advisories in mind.
   `HttpOnly`, `SameSite=Strict` cookie that is `Secure` in production. No API
   keys.
 - **No open sign-up.** Until an account exists, Payload lets anyone create the
-  first user. This app creates it from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and in
-  production refuses to start without them.
+  first user. This app never leaves it open: a database with no accounts gets
+  the admin account on start (see "The admin account").
 - **Headers** on every response: a Content Security Policy that only allows this
   origin, plus HSTS, `nosniff`, `X-Frame-Options`, a strict referrer policy,
   COOP and a Permissions-Policy. Fonts are self-hosted, and the admin's avatar
@@ -364,15 +398,14 @@ otherwise the content goes into one called `test`.
 |---|---|---|
 | `PAYLOAD_SECRET` | Yes | The secret from step 1: 32+ random characters. Signs admin sessions and salts the form's IP hashes. Never change it casually: every editor is signed out |
 | `DATABASE_URL` | Yes | The `mongodb+srv://…/pibyte?…` string. (`MONGODB_URI`, as the Atlas integration names it, also works) |
-| `ADMIN_EMAIL` | First deploy | The first admin's email. Only read while the database has no accounts |
-| `ADMIN_PASSWORD` | First deploy | 12+ characters. Only read while the database has no accounts |
 | `ENABLE_EXPERIMENTAL_COREPACK` | Yes | `1`, so Vercel installs with the pnpm pinned in `package.json` (10.28.0), which honours the 24-hour release delay and the install-script allow-list |
 | `NEXT_PUBLIC_SERVER_URL` | No | Only to use the admin from an extra domain that isn't this project's, e.g. `https://cms.example.com`. Vercel's own domains work without it |
 
 5. Deploy.
 
 The build log should show pnpm 10.28.0 and Node 22. On the first deploy only,
-you should also see `Created the first admin` and `Seeding the Pibyte content`.
+you should also see `Created the admin account, admin@gmail.com.` and
+`Seeding the Pibyte content`.
 The route list should include `○ /`, `○ /privacy`, `○ /terms`, `○ /icon.svg`, `○ /apple-icon.png`,
 `○ /opengraph-image-….png` and `○ /robots.txt`, and the experiments line
 `✓ globalNotFound`. Node is pinned to 22 by `engines` in `package.json`, which
@@ -409,17 +442,19 @@ Check the live site, at `https://<your-project>.vercel.app`:
 
 Then:
 
-1. Open `https://<your-project>.vercel.app/admin`, sign in, and change the
-   password from your account page.
+1. Open `https://<your-project>.vercel.app/admin`, sign in as
+   `admin@gmail.com` with the starting password, and change it (see "The
+   admin account").
 2. **Replace the placeholders** listed under "Before launch": the privacy
    policy and terms of use once they are written.
 3. In **Settings → Environment Variables**, delete `ADMIN_PASSWORD` and
-   `ADMIN_EMAIL`. They are only read when the database has no accounts.
+   `ADMIN_EMAIL` if an earlier release had you set them. Nothing reads them
+   now.
 4. Scope `DATABASE_URL` and `PAYLOAD_SECRET` to **Production** only.
    Otherwise preview deployments would read and write the live content.
    For previews, add a second database user limited to `pibyte-preview`, and
    add the same names scoped to **Preview**: a string ending
-   `/pibyte-preview?…`, its own secret, and `ADMIN_*`. Or turn preview
+   `/pibyte-preview?…` and its own secret. Or turn preview
    deployments off.
 5. **Domains**: add your domain. The admin follows it automatically.
    Afterwards, use that domain (not `<project>.vercel.app`) for `/admin`, or
@@ -469,11 +504,12 @@ production build:
   404 are static. `src/payload-types.ts`, the admin's import map and
   `tokens.css` match what their generators write.
 - **Seeding**: an empty database gets the whole page, both legal pages and
-  the first admin; a second start changes nothing. A database seeded by the
+  the admin account, with no `ADMIN_*` variables set; a second start changes
+  nothing. A database seeded by the
   previous release is moved to this copy once: its old sections are gone, its
   contact details, team, accounts and enquiries are kept, and its earlier
-  content is in the version history. Databases at editions 2, 3, 4 and 5
-  each reach edition 6 in one start: at edition 4 only the 404's words and
+  content is in the version history. Databases at editions 2 to 6 each
+  reach edition 7 in one start: at edition 4 only the 404's words and
   the reasons' drawings are added and edited contact details are kept; at
   edition 5 only the drawings, and a renamed reason or one with its own
   drawing keeps it. (Before the 404 step ran first, a
@@ -507,6 +543,19 @@ production build:
   hero buttons, and too many links or reasons. A reason's drawing changes
   or goes when chosen in the admin, and the radar chart has an axis per
   reason and disappears below three (12 checks).
+- **The admin account** (19 checks, plus the seeding cases): an empty
+  database gets `admin@gmail.com`, stored only as salt and hash, and it
+  signs in over the API and through the admin's login form; the API never
+  shows the hash or salt; **Account → Change Password** and **Email** save
+  and take effect, and a password under 12 characters is refused; an admin
+  sets an editor's password under **Users**, and an editor changes their
+  own; after a restart the changed email and password stand and the starting
+  account is not put back. A database from the previous release whose admin
+  came from `ADMIN_EMAIL` keeps that account and gains `admin@gmail.com`;
+  one that already had `admin@gmail.com` gets the starting password, its
+  open sessions ended and the old password refused. Two servers starting at
+  once on an empty database make one account; before, the second stopped
+  with "Value must be unique".
 - **Contact form** (24 checks): its labels and three messages come from the
   admin; a complete enquiry is saved with every
   field, tidied, and the form clears; the same message again is not saved;

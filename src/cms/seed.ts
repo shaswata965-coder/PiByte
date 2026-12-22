@@ -27,6 +27,10 @@ import type { Home, Site } from '../payload-types'
    A reason that already has one, or whose name an editor has changed, is
    left as it is.
 
+   Edition 7 puts in the admin account (putAdmin), which until then came
+   from the ADMIN_EMAIL and ADMIN_PASSWORD environment variables. Accounts
+   made that way are kept.
+
    Each step runs only for a database that hasn't had it, so a database at
    edition 4 gets editions 5 and 6 alone: its contact details are never
    replaced a second time.
@@ -35,13 +39,27 @@ import type { Home, Site } from '../payload-types'
    them. */
 
 const ctx = { skipRevalidate: true }
-const CONTENT_VERSION = 6
+const CONTENT_VERSION = 7
 /* The edition that replaced the page's copy (upgradeContent). */
 const COPY_VERSION = 3
 /* The edition that put in Pibyte's contact details (giveContact). */
 const CONTACT_VERSION = 4
 /* The edition that gave the reasons their drawings (giveWhyIcons). */
 const WHY_ICONS_VERSION = 6
+/* The edition that put in the admin account (putAdmin). */
+const ADMIN_VERSION = 7
+
+/* The admin account every database starts with. Its starting password is
+   not written anywhere in this repository, which is public: only the form
+   Payload keeps passwords in (PBKDF2-SHA256, 600,000 rounds, with a salt of
+   its own), which signs in but can't be read back. Change it in the admin,
+   under Account → Change Password; nothing here sets it again. */
+const ADMIN = {
+  email: 'admin@gmail.com',
+  name: 'Admin',
+  salt: '8764b6d13083ce0cddeae27554fc10693e9f5ad936722d568be75d82a5b2d466',
+  hash: 'pbkdf2-sha256-v1:39ca08f885ccfbf7286765a6c2761c924d2d23f02a857fdf889173939a34e16b',
+}
 
 type HomeContent = Omit<Home, 'id' | 'createdAt' | 'updatedAt'>
 type SiteContent = Omit<Site, 'id' | 'createdAt' | 'updatedAt'>
@@ -302,7 +320,7 @@ export async function seed(payload: Payload): Promise<void> {
   if (!needsAdmin && !needsContent && !needsUpgrade) return
 
   await settleIndexes(payload)
-  if (needsAdmin) await seedAdmin(payload)
+  if (needsAdmin) await putAdmin(payload)
   if (needsContent) await seedContent(payload)
   else if (needsUpgrade) {
     if (edition < COPY_VERSION) await upgradeContent(payload, home)
@@ -311,6 +329,7 @@ export async function seed(payload: Payload): Promise<void> {
     await giveNotFound(payload)
     if (edition < CONTACT_VERSION) await giveContact(payload)
     if (edition < WHY_ICONS_VERSION) await giveWhyIcons(payload)
+    if (edition < ADMIN_VERSION && !needsAdmin) await putAdmin(payload)
     await retry(() => payload.updateGlobal({ slug: 'home', data: { contentVersion: CONTENT_VERSION }, context: ctx }))
   }
 }
@@ -358,11 +377,15 @@ async function retry<T>(write: () => Promise<T>): Promise<T> {
 }
 
 /* A second process seeding at the same moment (two cold starts) hits the
-   unique email first; the other's account is then used. */
+   unique email first; the other's account is then used. MongoDB says so
+   with code 11000; Payload's adapter turns that into a ValidationError whose
+   field errors say "Value must be unique", and its own create into "already
+   registered". */
 function duplicate(e: unknown): boolean {
-  const err = e as { code?: number; cause?: unknown; message?: string }
+  const err = e as { code?: number; cause?: unknown; message?: string; data?: { errors?: { message?: string }[] } }
   if (!err || typeof err !== 'object') return false
   if (err.code === 11000 || /duplicate key|unique/i.test(err.message ?? '')) return true
+  if (err.data?.errors?.some((x) => /unique|already registered/i.test(x.message ?? ''))) return true
   return err.cause ? duplicate(err.cause) : false
 }
 
@@ -467,30 +490,43 @@ async function unset(payload: Payload, globalType: string, paths: string[]) {
   await model.collection.updateOne({ globalType }, { $unset: Object.fromEntries(paths.map((p) => [p, ''])) })
 }
 
-async function seedAdmin(payload: Payload) {
-  const email = process.env.ADMIN_EMAIL
-  const password = process.env.ADMIN_PASSWORD
-  if (email && password) {
+/* Puts in the admin account: creates it, or, if an account with its email
+   is already there, makes that one an admin with the starting password and
+   signs it out everywhere. Runs on a database with no accounts, and once on
+   a database seeded before edition 7. Other accounts are left as they are.
+
+   The account is written straight to the database, in one write, because
+   Payload's own create only takes a password as typed. */
+async function putAdmin(payload: Payload) {
+  const login = { hash: ADMIN.hash, salt: ADMIN.salt, loginAttempts: 0, lockUntil: null }
+  const { docs } = await payload.find({
+    collection: 'users',
+    where: { email: { equals: ADMIN.email } },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+  if (docs[0]) {
+    const id = docs[0].id
+    await retry(() =>
+      payload.db.updateOne({ collection: 'users', id, data: { ...login, role: 'admin', sessions: [] }, returning: false }),
+    )
+    payload.logger.info(`Made ${ADMIN.email} an admin with the starting password.`)
+  } else {
     try {
       await retry(() =>
-        payload.create({
+        payload.db.create({
           collection: 'users',
-          data: { email, password, name: 'Admin', role: 'admin' },
-          context: ctx,
+          data: { email: ADMIN.email, name: ADMIN.name, role: 'admin', ...login },
+          returning: false,
         }),
       )
-      payload.logger.info(`Created the first admin, ${email}.`)
+      payload.logger.info(`Created the admin account, ${ADMIN.email}.`)
     } catch (e) {
       if (!duplicate(e)) throw e
+      return
     }
-    return
   }
-  /* With no account, /admin offers "create first user" to whoever arrives
-     first. Fine on a laptop; never on a server. */
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error(
-      'No admin account exists and ADMIN_EMAIL / ADMIN_PASSWORD are not set. Refusing to start with first-user sign-up open to anyone.',
-    )
-  }
-  payload.logger.warn('No admin yet: create one at /admin (development only), or set ADMIN_EMAIL and ADMIN_PASSWORD.')
+  payload.logger.warn(`Sign in at /admin as ${ADMIN.email} and change its password: Account → Change Password.`)
 }
