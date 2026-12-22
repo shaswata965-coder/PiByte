@@ -1,6 +1,7 @@
 import type { ArrayField, Field, GlobalConfig, GroupField, NamedTab } from 'payload'
 
 import { signedIn } from '../access'
+import { withPreview } from '../admin/preview'
 import { ICONS } from '../icons'
 import { revalidateSite } from '../revalidate'
 import { safeHref } from '../validate'
@@ -345,13 +346,18 @@ const CONTACT: NamedTab = {
 export const Home: GlobalConfig = {
   slug: 'home',
   label: 'Home page',
+  admin: { group: 'Content' },
   access: { read: signedIn, update: signedIn },
   versions: { max: 25 },
   hooks: { afterChange: [({ context }) => revalidateSite(context)] },
   fields: [
     {
       type: 'tabs',
-      tabs: [HERO, ABOUT, SERVICES, WHY, INDUSTRIES, APPROACH, ENGAGEMENTS, WORK, RESEARCH, TEAM, CAREERS, CONTACT],
+      /* Each tab opens its section in the live preview: the opener is #top,
+         every other section's id is its tab's name. */
+      tabs: [HERO, ABOUT, SERVICES, WHY, INDUSTRIES, APPROACH, ENGAGEMENTS, WORK, RESEARCH, TEAM, CAREERS, CONTACT].map((tab) =>
+        withPreview(tab, 'home', tab.name === 'hero' ? '#top' : `#${tab.name}`),
+      ),
     },
     {
       name: 'contentVersion',

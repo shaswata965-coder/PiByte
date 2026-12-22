@@ -21,6 +21,7 @@ export const Enquiries: CollectionConfig = {
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'company', 'service', 'status', 'createdAt'],
     description: 'What visitors send with the contact form on the home page.',
+    group: 'Inbox',
   },
   defaultSort: '-createdAt',
   access: {

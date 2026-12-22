@@ -57,12 +57,46 @@ export default buildConfig({
     /* Payload's default avatar is Gravatar, which would send a hash of each
        editor's email to a third party (and the CSP blocks it anyway). */
     avatar: 'default',
-    /* The brand's logo on the sign-in page and its mark in the nav. */
+    /* The brand's logo on the sign-in page and its mark in the nav; the nav
+       kept open on laptops, with a link to the published site at its foot.
+       The look of the whole admin is app/(payload)/custom.css. */
     components: {
       graphics: {
         Logo: '/cms/admin/Graphics#AdminLogo',
         Icon: '/cms/admin/Graphics#AdminIcon',
       },
+      beforeNav: ['/cms/admin/NavOpen#NavOpen'],
+      afterNavLinks: ['/cms/admin/NavOpen#ViewSite'],
+    },
+    /* The dashboard: a welcome with the places editors go, the latest
+       enquiries, and how editing works (cms/admin/Dashboard.tsx). Each
+       person can rearrange it; this is where everyone starts. */
+    dashboard: {
+      widgets: [
+        { slug: 'welcome', label: 'Welcome', Component: '/cms/admin/Dashboard#Welcome', minWidth: 'medium' },
+        { slug: 'latest-enquiries', label: 'Latest enquiries', Component: '/cms/admin/Dashboard#LatestEnquiries', minWidth: 'medium' },
+        { slug: 'guide', label: 'How editing works', Component: '/cms/admin/Dashboard#Guide', minWidth: 'small' },
+      ],
+      defaultLayout: [
+        { widgetSlug: 'welcome', width: 'full' },
+        { widgetSlug: 'latest-enquiries', width: 'large' },
+        { widgetSlug: 'guide', width: 'small' },
+      ],
+    },
+    /* The live preview beside the Home page and the Site settings: the
+       site's own page at /preview (app/(site)/preview), which follows the
+       form as it is typed in, before anything is saved, and brings the open
+       tab's section into view (cms/admin/preview.ts). Same origin, so the
+       site's frame-ancestors 'self' lets the admin frame it. */
+    livePreview: {
+      globals: ['home', 'site'],
+      url: ({ globalConfig }) => `/preview?global=${globalConfig?.slug ?? 'home'}`,
+      openByDefault: true,
+      breakpoints: [
+        { name: 'phone', label: 'Phone', width: 390, height: 844 },
+        { name: 'tablet', label: 'Tablet', width: 820, height: 1180 },
+        { name: 'laptop', label: 'Laptop', width: 1440, height: 900 },
+      ],
     },
   },
   collections: [Enquiries, Users],

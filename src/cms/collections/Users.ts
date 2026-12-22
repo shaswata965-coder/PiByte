@@ -9,7 +9,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'role'],
-    group: 'Settings',
+    group: 'Accounts',
   },
   auth: {
     /* Sessions last two hours; five wrong passwords lock the account for

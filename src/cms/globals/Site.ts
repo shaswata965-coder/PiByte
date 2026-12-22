@@ -1,5 +1,6 @@
 import type { ArrayField, Field, GlobalConfig, GroupField } from 'payload'
 
+import { previewTabs, type PreviewView } from '../admin/preview'
 import { signedIn } from '../access'
 import { revalidateSite } from '../revalidate'
 import { safeHref } from '../validate'
@@ -54,17 +55,27 @@ const legalPage = (name: string, label: string, path: string): GroupField => ({
   ],
 })
 
+/* Which page each tab is about in the live preview, and what to bring into
+   view there (admin/preview.ts). */
+const SHOWS: Record<string, [PreviewView, string?]> = {
+  seo: ['seo', '#seo'],
+  'Header and contact': ['home', '#hdr'],
+  footer: ['home', '.foot'],
+  legal: ['legal', '#privacy'],
+  notFound: ['notfound', '#notfound'],
+}
+
 export const Site: GlobalConfig = {
   slug: 'site',
   label: 'Site settings',
-  admin: { group: 'Settings' },
+  admin: { group: 'Content' },
   access: { read: signedIn, update: signedIn },
   versions: { max: 25 },
   hooks: { afterChange: [({ context }) => revalidateSite(context)] },
   fields: [
     {
       type: 'tabs',
-      tabs: [
+      tabs: previewTabs([
         {
           name: 'seo',
           label: 'Search and sharing',
@@ -165,7 +176,7 @@ export const Site: GlobalConfig = {
             { name: 'button', type: 'text', required: true, maxLength: 32, admin: { description: 'Leads back to the home page.' } },
           ],
         },
-      ],
+      ], (tab) => SHOWS[('name' in tab && tab.name) || String(tab.label)] ?? ['home']),
     },
   ],
 }
