@@ -140,7 +140,9 @@ export function initScenes() {
       return map(n.leaf ? LEAF_U : DEPTH_U[n.depth], n.v + sway);
     }
     function map(u, v) {
-      if (wide) return [u * W, v * H];
+      /* On a wide screen the tree branches across the right half, clear of
+         the copy; its trunk still runs in from the left edge, under it. */
+      if (wide) return [(0.5 + (u - DEPTH_U[0]) * 0.72) * W, v * H];
       /* On a tall screen the tree grows downward under the copy. */
       return [0.06 * W + v * 0.88 * W, H * (0.42 + u * 0.56)];
     }
@@ -162,7 +164,9 @@ export function initScenes() {
         leaves.forEach(function (n) { n.heat = 0; });
         for (var i = 0; i < 45; i++) this.step(1 / 30, 0);
       },
-      layout: function (w, h) { W = w; H = h; wide = w / h > 0.9; },
+      /* Sideways where the copy sits on the left, down under the copy
+         where it sits on top: the same breakpoint as styles/main.css. */
+      layout: function (w, h) { W = w; H = h; wide = !matchMedia('(max-width: 1024px)').matches; },
       step: function (dt, t) {
         /* About six applications a second, a few more on a big screen. */
         spawn += dt * (wide ? 9 : 5);
@@ -189,16 +193,17 @@ export function initScenes() {
         for (var q = 0; q < nodes.length; q++) { nodes[q].flash = Math.max(0, nodes[q].flash - dt * 2.2); if (nodes[q].leaf) nodes[q].heat = Math.max(0, nodes[q].heat - dt * 0.12); }
       },
       draw: function (ctx, w, h, t, c) {
-        var labels = w >= 760;
+        /* Only sideways: grown downward, the verdicts would run together. */
+        var labels = wide && w >= 760;
         ctx.lineCap = 'round';
         /* The trunk, then every branch. */
         var r0 = pos(nodes[0], t), ts = trunkStart(t);
-        ctx.strokeStyle = c.ink; ctx.globalAlpha = 0.34; ctx.lineWidth = 2.6;
+        ctx.strokeStyle = c.ink; ctx.globalAlpha = 0.55; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(ts[0], ts[1]); ctx.lineTo(r0[0], r0[1]); ctx.stroke();
         nodes.forEach(function (n) {
           if (!n.parent) return;
           var a = pos(n.parent, t), b = pos(n, t);
-          ctx.globalAlpha = 0.36 - n.depth * 0.035; ctx.lineWidth = Math.max(1.1, 2.4 - n.depth * 0.3);
+          ctx.globalAlpha = 0.62 - n.depth * 0.05; ctx.lineWidth = Math.max(1.5, 2.8 - n.depth * 0.28);
           ctx.beginPath(); ctx.moveTo(a[0], a[1]);
           for (var k = 1; k <= 16; k++) { var p = bez(a, b, k / 16); ctx.lineTo(p[0], p[1]); }
           ctx.stroke();
@@ -209,7 +214,7 @@ export function initScenes() {
           if (n.kind === 'answer' && n.heat > 0.02) {
             var g = ctx.createRadialGradient(p[0] + 14, p[1], 0, p[0] + 14, p[1], 46);
             g.addColorStop(0, c.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.globalAlpha = 0.22 * n.heat; ctx.fillStyle = g;
+            ctx.globalAlpha = 0.4 * n.heat; ctx.fillStyle = g;
             ctx.fillRect(p[0] - 40, p[1] - 46, 110, 92);
           }
         });
@@ -218,16 +223,16 @@ export function initScenes() {
           var p = pos(s.leaf, t), x = wide ? p[0] + s.dx : p[0] + s.dy, y = wide ? p[1] + s.dy : p[1] + s.dx;
           ctx.globalAlpha = Math.min(1, s.life * 1.6) * (s.leaf.kind === 'answer' ? 0.95 : s.leaf.kind === 'retrieve' ? 0.55 : 0.32);
           ctx.fillStyle = s.leaf.kind === 'answer' ? c.glow : c.ink;
-          ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
         });
         /* Nodes, with a ring when something passes through. */
         nodes.forEach(function (n) {
           var p = pos(n, t);
-          ctx.globalAlpha = n.leaf ? 0.55 : 0.75; ctx.fillStyle = n.leaf && n.kind === 'answer' ? c.glow : c.ink;
-          ctx.beginPath(); ctx.arc(p[0], p[1], n.leaf ? 2.4 : 3, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = n.leaf ? 0.85 : 1; ctx.fillStyle = n.leaf && n.kind === 'answer' ? c.glow : c.ink;
+          ctx.beginPath(); ctx.arc(p[0], p[1], n.leaf ? 3.2 : 4, 0, 6.283); ctx.fill();
           if (n.flash > 0.01 && !n.leaf) {
-            ctx.globalAlpha = 0.55 * n.flash; ctx.strokeStyle = c.glow; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(p[0], p[1], 3 + (1 - n.flash) * 9, 0, 6.283); ctx.stroke();
+            ctx.globalAlpha = 0.8 * n.flash; ctx.strokeStyle = c.glow; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 4 + (1 - n.flash) * 10, 0, 6.283); ctx.stroke();
           }
         });
         /* Applications in flight. */
@@ -236,12 +241,12 @@ export function initScenes() {
           var p;
           if (!m.from) { var a = trunkStart(t), b = pos(nodes[0], t); p = [a[0] + (b[0] - a[0]) * m.k, a[1] + (b[1] - a[1]) * m.k + (wide ? m.jit * (1 - m.k) : 0)]; }
           else p = bez(pos(m.from, t), pos(m.to, t), m.k);
-          ctx.globalAlpha = 0.9;
-          ctx.beginPath(); ctx.arc(p[0], p[1], 2, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = 0.95;
+          ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, 6.283); ctx.fill();
         });
         /* The rules at the first splits, and each leaf's verdict. */
         if (labels) {
-          ctx.font = '500 11px ' + MONO;
+          ctx.font = '500 12px ' + MONO;
           ctx.fillStyle = c.ink2; ctx.globalAlpha = 1;
           ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
           nodes.forEach(function (n) { if (n.rule) { var p = pos(n, t); ctx.fillText(n.rule, p[0] + 8, p[1] - 7); } });
@@ -249,7 +254,7 @@ export function initScenes() {
           leaves.forEach(function (n) {
             var p = pos(n, t);
             ctx.fillStyle = n.kind === 'answer' ? c.glow : c.ink2;
-            ctx.globalAlpha = n.kind === 'answer' ? 0.95 : 0.8;
+            ctx.globalAlpha = n.kind === 'answer' ? 1 : 0.95;
             ctx.fillText(n.kind, p[0] + 46, p[1]);
           });
         }

@@ -23,19 +23,25 @@ import type { Home, Site } from '../payload-types'
    A database that holds an earlier edition is given them once
    (giveNotFound), and nothing else is touched.
 
+   Edition 6 gives each reason under "Why us" its drawing (giveWhyIcons).
+   A reason that already has one, or whose name an editor has changed, is
+   left as it is.
+
    Each step runs only for a database that hasn't had it, so a database at
-   edition 4 gets edition 5 alone: its contact details are never
+   edition 4 gets editions 5 and 6 alone: its contact details are never
    replaced a second time.
 
    PLACEHOLDERS. The holding notes on the two legal pages. The README lists
    them. */
 
 const ctx = { skipRevalidate: true }
-const CONTENT_VERSION = 5
+const CONTENT_VERSION = 6
 /* The edition that replaced the page's copy (upgradeContent). */
 const COPY_VERSION = 3
 /* The edition that put in Pibyte's contact details (giveContact). */
 const CONTACT_VERSION = 4
+/* The edition that gave the reasons their drawings (giveWhyIcons). */
+const WHY_ICONS_VERSION = 6
 
 type HomeContent = Omit<Home, 'id' | 'createdAt' | 'updatedAt'>
 type SiteContent = Omit<Site, 'id' | 'createdAt' | 'updatedAt'>
@@ -134,11 +140,11 @@ const PAGE: Omit<HomeContent, 'team' | 'contentVersion'> = {
     heading: 'Why Choose Pibyte',
     intro: null,
     items: [
-      { name: 'Research-driven', text: 'Built by AI researchers.' },
-      { name: 'Your data stays private', text: 'Nothing leaves your network.' },
-      { name: 'Cost-efficient', text: 'Right-sized models that cost less to run.' },
-      { name: 'Measurable results', text: 'Tested against your own goals.' },
-      { name: 'End-to-end support', text: 'From idea to production and beyond.' },
+      { name: 'Research-driven', icon: 'research', text: 'Built by AI researchers.' },
+      { name: 'Your data stays private', icon: 'privacy', text: 'Nothing leaves your network.' },
+      { name: 'Cost-efficient', icon: 'efficiency', text: 'Right-sized models that cost less to run.' },
+      { name: 'Measurable results', icon: 'evaluation', text: 'Tested against your own goals.' },
+      { name: 'End-to-end support', icon: 'support', text: 'From idea to production and beyond.' },
     ],
   },
   industries: {
@@ -304,6 +310,7 @@ export async function seed(payload: Payload): Promise<void> {
        not-found page's words go in before anything else writes there. */
     await giveNotFound(payload)
     if (edition < CONTACT_VERSION) await giveContact(payload)
+    if (edition < WHY_ICONS_VERSION) await giveWhyIcons(payload)
     await retry(() => payload.updateGlobal({ slug: 'home', data: { contentVersion: CONTENT_VERSION }, context: ctx }))
   }
 }
@@ -429,6 +436,26 @@ async function giveNotFound(payload: Payload) {
   if (site.notFound?.heading) return
   payload.logger.info('Putting the not-found page’s words in Site settings.')
   await retry(() => payload.updateGlobal({ slug: 'site', data: { notFound: { ...NOT_FOUND } }, context: ctx }))
+}
+
+/* Edition 6: each reason to choose Pibyte gets the drawing this edition
+   gives a reason of that name. Reasons with a drawing already, and any an
+   editor has renamed or added, are left as they are. The edition is
+   recorded by seed(). */
+async function giveWhyIcons(payload: Payload) {
+  const home = await payload.findGlobal({ slug: 'home', depth: 0 })
+  const byName = new Map((PAGE.why.items ?? []).map((r) => [r.name.toLowerCase(), r.icon]))
+  const items = home.why?.items ?? []
+  let given = 0
+  const next = items.map((r) => {
+    const icon = byName.get(r.name.trim().toLowerCase())
+    if (r.icon || !icon) return r
+    given++
+    return { ...r, icon }
+  })
+  if (!given) return
+  payload.logger.info(`Giving ${given} of the reasons under "Why us" their drawings.`)
+  await retry(() => payload.updateGlobal({ slug: 'home', data: { why: { ...home.why, items: next } }, context: ctx }))
 }
 
 /* Removes stored keys the schema no longer has, straight on the MongoDB

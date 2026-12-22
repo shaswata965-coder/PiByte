@@ -2,8 +2,8 @@ import type { ComponentType } from 'react'
 
 import type { Icon } from '@/cms/icons'
 
-/* The drawings an editor can put on a service or a piece of work
-   (src/cms/icons.ts). Line drawings in the screen's ink with one gold
+/* The drawings an editor can put on a service, a reason to choose Pibyte
+   or a piece of work (src/cms/icons.ts). Line drawings in the screen's ink with one gold
    accent, on a 140-unit square; their styles are in styles/main.css
    ("ic-"). Decorative: the name beside them says what they are. */
 
@@ -47,6 +47,26 @@ const Learning = () => (
   <svg viewBox="0 0 140 140"><path className="ic-soft" d="M70 70 122 38v64z" /><path className="ic-line" d="M18 84c10-4 14-22 26-20s12 18 26 6" /><path className="ic-gold" d="M70 70c14-6 30 2 52 0" /><path className="ic-line" d="M18 112h104" /><circle className="ic-dot" cx="70" cy="70" r="6" /></svg>
 )
 
+/* Research: a flask, gold at the bottom, bubbling. */
+const Research = () => (
+  <svg viewBox="0 0 140 140"><circle className="ic-soft" cx="70" cy="88" r="40" /><path className="ic-line" d="M54 20h32M61 20v30L34 106a8 8 0 0 0 7 12h58a8 8 0 0 0 7-12L79 50V20" /><path className="ic-goldfill" d="M43 88h54l9 18a8 8 0 0 1-7 12H41a8 8 0 0 1-7-12z" /><path className="ic-line" d="M61 36h8" /><circle className="ic-dot" cx="64" cy="72" r="3.5" /><circle className="ic-dot" cx="76" cy="62" r="2.5" /><circle className="ic-dot" cx="72" cy="78" r="2.5" /></svg>
+)
+
+/* Privacy: a shield with a gold lock at its heart. */
+const Privacy = () => (
+  <svg viewBox="0 0 140 140"><path className="ic-soft" d="M70 18 112 32v34c0 26-18 46-42 56-24-10-42-30-42-56V32z" /><path className="ic-line" d="M70 18 112 32v34c0 26-18 46-42 56-24-10-42-30-42-56V32z" /><path className="ic-line" d="M58 64v-8a12 12 0 0 1 24 0v8" /><rect className="ic-goldfill" x="50" y="62" width="40" height="32" rx="6" /><path className="ic-onfill" d="M70 74v10" /></svg>
+)
+
+/* Efficiency: a gauge, its gold needle in the low zone. */
+const Efficiency = () => (
+  <svg viewBox="0 0 140 140"><path className="ic-soft" d="M18 98a52 52 0 0 1 104 0z" /><path className="ic-line" d="M18 98a52 52 0 0 1 104 0" /><path className="ic-gold" d="M18 98A52 52 0 0 1 33.2 61.2" /><path className="ic-line" d="M35.4 78l-7-4M50 63.4l-4-7M70 58v-8M90 63.4l4-7M104.6 78l7-4" /><path className="ic-gold" d="M70 98 38.8 80" /><circle className="ic-goldfill" cx="70" cy="98" r="8" /><path className="ic-line" d="M14 116h112" /></svg>
+)
+
+/* Support: every stage in a loop, one of them in gold. */
+const Support = () => (
+  <svg viewBox="0 0 140 140"><circle className="ic-soft" cx="70" cy="70" r="44" /><path className="ic-line" d="M82 28.5a44 44 0 0 1 31 46M101 104a44 44 0 0 1-62 0M26.9 74.5A44 44 0 0 1 58 28.5" /><path className="ic-line" d="M108 64l5 10.5 7-9M47 104h-8.5V96M50 23l8 5.5-6 7.5" /><circle className="ic-dot" cx="70" cy="26" r="7" /><circle className="ic-goldfill" cx="108" cy="92" r="9" /><circle className="ic-dot" cx="32" cy="92" r="7" /></svg>
+)
+
 const ICONS: Record<Icon, ComponentType> = {
   models: Models,
   recommendation: Recommendation,
@@ -56,6 +76,10 @@ const ICONS: Record<Icon, ComponentType> = {
   deployment: Deployment,
   evaluation: Evaluation,
   learning: Learning,
+  research: Research,
+  privacy: Privacy,
+  efficiency: Efficiency,
+  support: Support,
 }
 
 /* The chosen drawing, or nothing for none (or a name no longer drawn). */

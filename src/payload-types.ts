@@ -413,6 +413,10 @@ export interface Home {
             | 'deployment'
             | 'evaluation'
             | 'learning'
+            | 'research'
+            | 'privacy'
+            | 'efficiency'
+            | 'support'
           )
         | null;
       text: string;
@@ -438,6 +442,25 @@ export interface Home {
     items?:
       | {
           name: string;
+          /**
+           * Optional: the drawing beside the reason.
+           */
+          icon?:
+            | (
+                | 'models'
+                | 'recommendation'
+                | 'simulation'
+                | 'mathematics'
+                | 'knowledge'
+                | 'deployment'
+                | 'evaluation'
+                | 'learning'
+                | 'research'
+                | 'privacy'
+                | 'efficiency'
+                | 'support'
+              )
+            | null;
           text: string;
           id?: string | null;
         }[]
@@ -551,6 +574,10 @@ export interface Home {
                 | 'deployment'
                 | 'evaluation'
                 | 'learning'
+                | 'research'
+                | 'privacy'
+                | 'efficiency'
+                | 'support'
               )
             | null;
           text: string;
@@ -821,6 +848,7 @@ export interface HomeSelect<T extends boolean = true> {
           | T
           | {
               name?: T;
+              icon?: T;
               text?: T;
               id?: T;
             };

@@ -133,7 +133,8 @@ const SERVICES: NamedTab = {
 const WHY: NamedTab = {
   name: 'why',
   label: 'Why us',
-  description: 'Reasons to choose you, numbered, each drawing its rule as it arrives.',
+  description:
+    'Reasons to choose you, numbered, each with its drawing and drawing its rule as it arrives. Under the headline, a radar chart has an axis per reason (three or more); pointing at a reason lights its axis.',
   fields: [
     ...head(90, true, 240),
     {
@@ -143,7 +144,10 @@ const WHY: NamedTab = {
       maxRows: 8,
       labels: { singular: 'Reason', plural: 'Reasons' },
       admin: { description: 'Leave empty to hide the section.' },
-      fields: [{ type: 'row', fields: [text('name', 40), area('text', 140)] }],
+      fields: [
+        { type: 'row', fields: [text('name', 40), icon('Optional: the drawing beside the reason.')] },
+        area('text', 140),
+      ],
     },
   ],
 }

@@ -85,6 +85,11 @@ of the page shown for an address that doesn't exist go into **Site settings
 page's words in Site settings.` Nothing else is touched: a database at
 edition 4 keeps its contact details as they are.
 
+Then, and on the next start of a database already at edition 5, each reason
+under **Home page → Why us** gets its drawing (edition 6), and the log says
+`Giving 5 of the reasons under "Why us" their drawings.` A reason that
+already has a drawing, or whose name an editor has changed, is left as it is.
+
 The edition is kept in a hidden `contentVersion` field on the Home page, so
 each step happens once; later starts change nothing.
 
@@ -107,10 +112,10 @@ the admin leaves the page, and so does an optional line left empty.
 |---|---|
 | The opening: the logo builds itself (its triangles draw, the letters close up, the dot lands), then its line ("Enterprise-specific intelligence") opens beneath | **Home page → Opener** (intro line) |
 | Header: the links, the theme switch and "Talk to us"; on a phone, a menu | **Site settings → Header and contact** |
-| Opener: headline, line, two buttons, over a routing tree that grows | **Home page → Opener** |
+| Opener: headline, line, two buttons, beside a routing tree that grows | **Home page → Opener** |
 | About Us: "Who we are" in huge type beside a stack of model layers with the mark settling over it, and the paragraph lighting up as you read | **Home page → About** |
 | Our Services: a card per service, each with a small drawing | **Home page → Services** |
-| Why Choose Pibyte: the reasons, numbered, beside the heading | **Home page → Why us** |
+| Why Choose Pibyte: the reasons, numbered, each with a small drawing, beside the heading and a radar chart of them | **Home page → Why us** |
 | Industries We Serve: a numbered tile per industry | **Home page → Industries** |
 | How We Work: the steps on a ring round the mark, with a light going round it | **Home page → How we work** |
 | Engagement Models: a card per model. **Off the page until a model is added** | **Home page → Engagement models** |
@@ -153,10 +158,13 @@ are optional: leave one empty in **Site settings → Header and contact** and it
 disappears.
 
 The two canvas scenes and the small drawings are drawn in code, so they are
-chosen, not edited. A service or a piece of work picks one of eight drawings:
-Model, Recommendation, Simulation, Mathematics, Knowledge, Deployment,
-Evaluation and Learning. The scenes' annotations (`confidence ≥ 0.85`,
-`answer`, `escalate`, …) are part of the drawing.
+chosen, not edited. A service, a reason to choose Pibyte or a piece of work
+picks one of twelve drawings: Model, Recommendation, Simulation, Mathematics,
+Knowledge, Deployment, Evaluation, Learning, Research, Privacy, Efficiency and
+Support. The scenes' annotations (`confidence ≥ 0.85`, `answer`, `escalate`,
+…) are part of the drawing. The radar chart under "Why Choose Pibyte" has an
+axis per reason, numbered as in the list, and shows when there are three or
+more; pointing at a reason lights its axis.
 
 An editor can't enter a link that isn't `#section`, `/path`, `https://…` or
 `mailto:…`, a headline too long for its place, or an empty list where the
@@ -390,7 +398,7 @@ URL, which Vercel provides (`src/payload.config.ts`).
 Check the live site, at `https://<your-project>.vercel.app`:
 
 - The opening plays (the triangles draw, the letters close up, the dot lands), then the
-  opener's routing tree grows behind the headline, and the headlines rise word
+  opener's routing tree grows across the right half, and the headlines rise word
   by word as you scroll. The ring in "How We Work" lights its steps in turn,
   and a point rolls down the loss surface behind "Contact Us".
 - The tab shows the gold mark, and `/privacy`, `/terms`, `/robots.txt` and
@@ -453,7 +461,7 @@ link), then `pnpm build` and `pnpm start`.
 
 ## Verified
 
-This release was checked on 21 December 2026, against a local MongoDB 8.0
+This release was checked on 22 December 2026, against a local MongoDB 8.0
 server run as a one-node replica set (as Atlas is), with Playwright against a
 production build:
 
@@ -464,9 +472,11 @@ production build:
   the first admin; a second start changes nothing. A database seeded by the
   previous release is moved to this copy once: its old sections are gone, its
   contact details, team, accounts and enquiries are kept, and its earlier
-  content is in the version history. Databases at editions 2, 3 and 4 each
-  reach edition 5 in one start: at edition 4 only the 404's words are added
-  and edited contact details are kept. (Before the 404 step ran first, a
+  content is in the version history. Databases at editions 2, 3, 4 and 5
+  each reach edition 6 in one start: at edition 4 only the 404's words and
+  the reasons' drawings are added and edited contact details are kept; at
+  edition 5 only the drawings, and a renamed reason or one with its own
+  drawing keeps it. (Before the 404 step ran first, a
   database at edition 3 stopped the server from starting: Site settings
   can't be saved while a required field is empty.) Creating the first admin used to fail on
   a replica set (`Cannot run 'count' in a multi-document transaction`), so a
@@ -474,7 +484,12 @@ production build:
   `src/cms/collections/Users.ts`.
 - **Page**, at 1440 and 390 wide, light and dark, with and without reduced
   motion: no console errors or warnings, no horizontal scroll, and every
-  entrance in view finishes. Engagement models stay hidden while empty.
+  entrance in view finishes. Engagement models stay hidden while empty. The
+  opener's tree also at 1366, 1025 and 1024 wide and on a tablet held either
+  way: sideways beside the copy above 1024 px, grown downward under it at and
+  below, the same breakpoint as the layout (a landscape tablet used to get
+  the sideways tree under a top-down shade, and a portrait one overlapping
+  verdict labels).
 - **Everything in the admin reaches the page** (328 checks): each of the
   123 fields of the Home page and 47 of Site settings set to its own marker
   through the API the admin uses, every marker found on the next visit to
@@ -489,7 +504,9 @@ production build:
   footer links lead back to the home page's sections. The admin refuses a
   too-long headline, a `javascript:` link, a malformed email, an empty
   services list, privacy policy or 404 headline, an unknown drawing, three
-  hero buttons, and too many links or reasons.
+  hero buttons, and too many links or reasons. A reason's drawing changes
+  or goes when chosen in the admin, and the radar chart has an axis per
+  reason and disappears below three (12 checks).
 - **Contact form** (24 checks): its labels and three messages come from the
   admin; a complete enquiry is saved with every
   field, tidied, and the form clears; the same message again is not saved;
